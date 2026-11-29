@@ -301,6 +301,8 @@ export class Campus3DEnvironment {
       mesh.castShadow = true
       mesh.receiveShadow = true
       this.windowMaterials.push({ wall, glow })
+      // Ground pieces beside a road passage are child meshes of the raised upper volume.
+      for (const child of mesh.children) if (child.isMesh && child.userData.building === building) this.replaceMaterial(child, [roof, wall])
       for (const child of mesh.children) if (child.isLineSegments) {
         // Keep original edge resources owned by the main renderer; do not mutate
         // their material. A temporary stronger outline is restored on dispose.
