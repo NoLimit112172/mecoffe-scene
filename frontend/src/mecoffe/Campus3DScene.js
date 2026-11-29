@@ -35,6 +35,7 @@ import {positionAtCursor} from './campus3dPlayback.js'
 import {placeIndoorPeople,syncIndoorView,indoorScreen,focusIndoorBuilding,updateIndoorGlow} from './Campus3DIndoor.js'
 import {advanceLiveMotion,enqueueLivePurchase,liveEventLabel} from './liveRender.js'
 import { Campus3DInteriorPreview } from './Campus3DInteriorPreview.js'
+import { buildingVolumes } from './buildingVolumes.js'
 
 const BRAND_COLORS = prototypeParams('building.component.shop-sign').marker_colors.map(value=>parseInt(value.slice(1),16))
 const ROLE_COLORS = Object.fromEntries(Object.entries(CHARACTER_BASE_COLORS).map(([key,value])=>[key,parseInt(value.slice(1),16)]))
@@ -412,19 +413,32 @@ export class Campus3DScene {
       if (/体育|运动/.test(name)) color = 0x96b8b0
       if (keys.includes('faculty_main')) color = 0x8fb6a7
       const roof = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.25)
-      const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(building.polygon), {
-        depth: building.height_m, bevelEnabled: false, steps: 1,
-      }), [new THREE.MeshStandardMaterial({ color: roof, roughness: 0.9 }),
-        new THREE.MeshStandardMaterial({ color, roughness: 0.95 })])
+      // A gate building: the main mesh is the raised upper volume, ground pieces
+      // beside the road passage are children so picking and highlighting still
+      // address one mesh per building.
+      const [main, ...ground] = buildingVolumes(building)
+      const materials = [new THREE.MeshStandardMaterial({ color: roof, roughness: 0.9 }),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.95 })]
+      const volumeMesh = volume => {
+        const part = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(volume.polygon, volume.part === 'whole' ? [] : volume.holes), {
+          depth: volume.depth, bevelEnabled: false, steps: 1,
+        }), materials)
+        part.userData.building = building
+        part.add(new THREE.LineSegments(new THREE.EdgesGeometry(part.geometry, 30),
+          new THREE.LineBasicMaterial({ color: 0x5e7781, transparent: true, opacity: 0.35 })))
+        return part
+      }
+      const mesh = volumeMesh(main)
       mesh.rotation.x = -Math.PI / 2
-      mesh.position.y = TERRAIN_LEVELS.buildingBase
-      mesh.userData.building = building
+      mesh.position.y = TERRAIN_LEVELS.buildingBase + main.base
+      for (const volume of ground) {
+        const part = volumeMesh(volume)
+        part.position.z = volume.base - main.base // local +z is world up after the parent's rotation
+        mesh.add(part)
+      }
       this.scene.add(mesh)
       this.pickTargets.push(mesh)
       this.buildingMeshes.set(building.osm_id, mesh)
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30),
-        new THREE.LineBasicMaterial({ color: 0x5e7781, transparent: true, opacity: 0.35 }))
-      mesh.add(edges)
       // Only the eight mapped places receive persistent labels. Every other
       // building remains in pickTargets and exposes its name on hover.
       if (keys.length) {

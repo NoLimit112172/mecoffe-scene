@@ -7,6 +7,7 @@ import { ASSET_CATALOG } from './assetCatalog.js'
 import { YULAN_DECORATION_SETS } from './yulanAssetModel.js'
 import { TERRAIN_LEVELS } from './campus3dTerrain.js'
 import { decorationVisibility } from './campus3dEnvironmentModel.js'
+import { buildingVolumes, volumeBuilding } from './buildingVolumes.js'
 
 export class YuLanCampusStyle {
   constructor({ scene, campus, buildingMeshes, resolvePrototype, prototypes = [], environment = null,
@@ -49,8 +50,22 @@ export class YuLanCampusStyle {
       const params = {...prototype.params,...resolved.variant?.params}
       const type = Number(params.atlasType || params.type || prototype.id.match(/(?:house|villa)(\d+)/)?.[1])
       const model = Number(params.model || 1)
-      const group = this.factory.createBuilding(building,{type,model,moduleWidth:Number(params.moduleWidth || 8)})
-      group.position.y = mesh.position.y
+      // A gate building gets one facade per volume: raised upper storeys plus ground pieces beside the passage.
+      const volumes = buildingVolumes(building)
+      let group
+      if (volumes.length === 1) {
+        group = this.factory.createBuilding(building,{type,model,moduleWidth:Number(params.moduleWidth || 8)})
+        group.position.y = mesh.position.y
+      } else {
+        group = new THREE.Group()
+        const ground = mesh.position.y - volumes[0].base
+        for (const volume of volumes) {
+          const part = this.factory.createBuilding(volumeBuilding(building, volume),{type,model,moduleWidth:Number(params.moduleWidth || 8)})
+          part.position.y = ground + volume.base
+          if (!group.userData.facadeSelection) group.userData.facadeSelection = part.userData.facadeSelection
+          group.add(part)
+        }
+      }
       group.userData.requestedAssetPrototype = prototype.id
       group.userData.requestedAssetVariant = resolved.variant?.id || null
       const corrected=group.userData.facadeSelection

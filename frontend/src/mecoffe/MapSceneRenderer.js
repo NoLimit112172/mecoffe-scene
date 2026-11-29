@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { fitCampusView } from './campus3dView.js'
 import { prototypeParams, getPrototype } from './assetCatalog.js'
+import { buildingVolumes, volumeBuilding } from './buildingVolumes.js'
 
 export function isOpenStreetMapSource(source) {
   if(source?.source_type==='caller_geojson')return false
@@ -59,12 +60,15 @@ export class MapSceneRenderer {
     this.scene.add(new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:'#818b88',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1})))
     for(const building of this.campus.buildings) {
       const assignment=this.byId.get(building.osm_id),params=assignment?.params||prototypeParams('building.procedural.other')
-      const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(polygon(building.polygon,building.holes),{depth:building.height_m,bevelEnabled:false}),[
-        new THREE.MeshStandardMaterial({color:params.roof||'#d8e4e2',roughness:.9}),new THREE.MeshStandardMaterial({color:params.wall||'#7c9cab',roughness:.85}),
-      ])
-      mesh.rotation.x=-Math.PI/2;mesh.position.y=.2;mesh.userData={building,assignment}
-      const edges=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,30),new THREE.LineBasicMaterial({color:params.accent||'#376578',transparent:true,opacity:.45}));mesh.add(edges)
-      this.scene.add(mesh);this.meshes.push(mesh)
+      // A gate building is drawn as a raised upper volume plus ground pieces beside the passage.
+      for(const volume of buildingVolumes(building)) {
+        const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(polygon(volume.polygon,volume.holes),{depth:volume.depth,bevelEnabled:false}),[
+          new THREE.MeshStandardMaterial({color:params.roof||'#d8e4e2',roughness:.9}),new THREE.MeshStandardMaterial({color:params.wall||'#7c9cab',roughness:.85}),
+        ])
+        mesh.rotation.x=-Math.PI/2;mesh.position.y=.2+volume.base;mesh.userData={building,assignment,volume}
+        const edges=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,30),new THREE.LineBasicMaterial({color:params.accent||'#376578',transparent:true,opacity:.45}));mesh.add(edges)
+        this.scene.add(mesh);this.meshes.push(mesh)
+      }
     }
     this.ray=new THREE.Raycaster();this.pointer=new THREE.Vector2()
     this.click=event=>{const r=this.renderer.domElement.getBoundingClientRect();this.pointer.set((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);this.ray.setFromCamera(this.pointer,this.camera);const hit=this.ray.intersectObjects(this.meshes,false)[0];this.onSelect?.(hit?.object.userData||null)}
@@ -86,8 +90,8 @@ export class MapSceneRenderer {
     if(this.disposed){this.assetFactory.dispose();return}
     this.assignedGroup=new THREE.Group();this.assignedGroup.name='catalog-assigned-map-buildings'
     for(const original of selected){
-      const {building,assignment}=original.userData,p={...getPrototype(assignment.prototype_id).params,...assignment.params}
-      const object=this.assetFactory.createBuilding(building,{type:p.atlasType,model:p.model,moduleWidth:p.moduleWidth})
+      const {building,assignment,volume}=original.userData,p={...getPrototype(assignment.prototype_id).params,...assignment.params}
+      const object=this.assetFactory.createBuilding(volume?volumeBuilding(building,volume):building,{type:p.atlasType,model:p.model,moduleWidth:p.moduleWidth})
       object.position.y=original.position.y;Object.assign(object.userData,{building,assignment});this.assignedGroup.add(object);original.visible=false
     }
     batchStaticMeshes(this.assignedGroup)

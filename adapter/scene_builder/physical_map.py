@@ -211,6 +211,7 @@ def prepare_physical_map(osm_path, metadata_path, scope, *, scope_source, title,
     campus['source']['physical_map'] = recipe
     campus['roads'] = clip_roads(campus['roads'], parts, road_buffer_m)
     campus['walk_graph'] = core._graph(campus['roads'])
+    core.passages.apply(campus)  # road ids changed with clipping
     graph = campus['walk_graph']
     campus['stats'].update(road_segments=len(campus['roads']), graph_nodes=len(graph['nodes']),
                            graph_edges=len(graph['edges']), graph_components=len(core.legacy.graph_components(graph)))

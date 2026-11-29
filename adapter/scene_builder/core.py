@@ -14,6 +14,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 from .io import MapInputError, read_osm, validate_bbox, write_json
+from . import passages
 try:
     from adapter import osm_to_campus3d as legacy
 except ImportError:  # unittest discover -s adapter adds adapter/ to sys.path
@@ -181,7 +182,7 @@ def _make_campus(campus_id, title, bbox, source, buildings, roads, pois, landcov
     boundary = [_project(point, origin) for point in [[west,south],[east,south],[east,north],[west,north],[west,south]]]
     graph = _graph(roads)
     bounds = _bounds(boundary)
-    return {'schema_version': 'mecoffe.campus3d.v1', 'campus_id': campus_id, 'title': title,
+    campus = {'schema_version': 'mecoffe.campus3d.v1', 'campus_id': campus_id, 'title': title,
             'source': source, 'projection': _projection(origin),
             'bounds_m': dict(zip(('min_x','min_y','max_x','max_y'), bounds)),
             'boundary': boundary, 'boundary_polygons': [{'outer': boundary, 'holes': []}],
@@ -197,6 +198,8 @@ def _make_campus(campus_id, title, bbox, source, buildings, roads, pois, landcov
                       'default_height_buildings': sum(feature['height_source'] == 'default' for feature in buildings)},
             'illustrative': True,
             'notice': 'Map geometry and asset assignments only; no OASIS people, purchases or simulation trajectory are attached.'}
+    # Gate/arcade buildings with a road underneath; adds keys only when one is found.
+    return passages.apply(campus)
 
 
 def _location_mapping(features, rules):
