@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 
 from .io import MapInputError, read_osm, validate_bbox, write_json
 from . import passages
+from . import overture as overture_source
 try:
     from adapter import osm_to_campus3d as legacy
 except ImportError:  # unittest discover -s adapter adds adapter/ to sys.path
@@ -352,7 +353,8 @@ def build_from_geojson(document, *, catalog=None, catalog_path=CATALOG_PATH, cam
     return _bundle(campus,catalog or load_catalog(catalog_path),seed,records,location_rules,style)
 
 
-def build_from_osm(osm_path, metadata_path, *, catalog=None, catalog_path=CATALOG_PATH, campus_id='osm_map', title='OSM map preview', seed=0, profile=None, location_rules=None, style='procedural'):
+def build_from_osm(osm_path, metadata_path, *, catalog=None, catalog_path=CATALOG_PATH, campus_id='osm_map', title='OSM map preview', seed=0, profile=None, location_rules=None, style='procedural', overture=None):
+    """``overture`` is an optional (geojson_document, metadata) pair from ``overture.read``; it only fills gaps."""
     root,metadata=read_osm(osm_path,metadata_path)
     catalog=catalog or load_catalog(catalog_path)
     raw_nodes={node.get('id'):_coordinate([float(node.get('lon')),float(node.get('lat'))]) for node in root.findall('node')}
@@ -409,6 +411,15 @@ def build_from_osm(osm_path, metadata_path, *, catalog=None, catalog_path=CATALO
             if kind:
                 landcovers.append({'osm_id':feature_id,'kind':kind,'polygon':[_project(point,origin) for point in points], 'tags':tags,'source':'osm'})
                 records.append({'osm_id':feature_id,'category':'landcover','tags':tags})
+    overture_report=None
+    if overture is not None:
+        document,overture_metadata=overture
+        west,south,east,north=bbox
+        extent=[{'outer':[_project(point,origin) for point in [[west,south],[east,south],[east,north],[west,north],[west,south]]],'holes':[]}]
+        extra,overture_report=overture_source.supplement(buildings,document,origin=origin,boundary_polygons=extent,
+            make_building=lambda identifier,rings,tags:_building(identifier,[[_coordinate(point) for point in ring] for ring in rings],tags,origin))
+        for building in extra:
+            buildings.append(building); records.append({'osm_id':building['osm_id'],'category':'building','tags':building['tags']})
     for node in root.findall('node'):
         tags=legacy.tags_of(node); point=raw_nodes[node.get('id')]
         if any(key in tags for key in ('amenity','shop','location_id')) and _inside(point,bbox):
@@ -418,6 +429,11 @@ def build_from_osm(osm_path, metadata_path, *, catalog=None, catalog_path=CATALO
     source={**metadata,'osm_generator':root.get('generator')}
     campus=_make_campus(campus_id,title,bbox,source,buildings,roads,pois,landcovers)
     campus['warnings']=warnings
+    if overture_report is not None:
+        campus['source']['overture']={**{key:overture_metadata.get(key) for key in ('release','bbox','downloaded_at_utc','sha256')},
+            'license':overture_source.LICENSE,'attribution':overture_source.ATTRIBUTION,'report':overture_report,
+            'policy':'OSM first: Overture adds buildings only where no OSM building stands and replaces only default OSM heights; Overture copies of OSM features are skipped.'}
+        campus['stats'].update(overture_buildings_added=overture_report['added'],overture_heights_filled=overture_report['heights_filled'])
     return _bundle(campus,catalog,seed,records,location_rules,style)
 
 

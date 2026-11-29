@@ -11,7 +11,7 @@ from scene_split_manifest import ASSET_DIRECTORY, json_bytes, require_published_
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = "frontend/public/mecoffe/assets3d/catalog.json"
 BUILDER_MODULES = ("__init__", "__main__", "asset_library", "core", "entrances", "gis", "io", "scenario",
-                   "physical_map", "physical_scope", "passages")
+                   "physical_map", "physical_scope", "passages", "overture")
 OSM_SOURCES = ("ustc_gaoxin", "ustc_gaoxin_surroundings", "nus")
 PREPARED_SOURCE = "frontend/public/mecoffe/scenarios/ustc-history"
 BUILDINGS_LAYER = "gis/buildings.geojson"
