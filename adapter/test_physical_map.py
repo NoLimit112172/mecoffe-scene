@@ -211,6 +211,20 @@ class PhysicalMapCase(unittest.TestCase):
         self.assertIn('auto-evidence.2',str(caught.exception))
         self.assertCode('MAP_SOURCE_INCOMPLETE',lambda:self.prepare(road_buffer_m=200))
 
+    def test_overture_supplement_is_recorded_in_the_recipe_and_must_cover_the_window(self):
+        bbox = json.loads(self.metadata.read_text(encoding='utf-8'))['bbox']
+        raw = json.dumps({'type': 'FeatureCollection', 'features': []}).encode('utf-8')
+        geojson, meta = self.work/'overture.geojson', self.work/'overture.metadata.json'
+        geojson.write_bytes(raw)
+        meta.write_text(json.dumps({'release': '2026-11-18.0', 'bbox': bbox, 'sha256': hashlib.sha256(raw).hexdigest()}), encoding='utf-8')
+        result = self.prepare(overture_path=geojson, overture_metadata_path=meta)
+        self.assertEqual(result['recipe']['overture']['release'], '2026-11-18.0')
+        self.assertEqual(result['recipe']['overture']['sha256'], hashlib.sha256(raw).hexdigest())
+        meta.write_text(json.dumps({'release': '2026-11-18.0', 'bbox': [bbox[2]-.00001, bbox[1], bbox[2], bbox[3]],
+                                    'sha256': hashlib.sha256(raw).hexdigest()}), encoding='utf-8')
+        self.assertCode('MAP_SOURCE_INCOMPLETE', lambda: self.prepare(overture_path=geojson, overture_metadata_path=meta, out=self.work/'map2'))
+        self.assertCode('INVALID_INPUT', lambda: self.prepare(overture_path=geojson, out=self.work/'map3'))
+
     def test_nus_archive_end_to_end_uses_handwritten_scope_without_touching_library(self):
         scope = json.loads((ROOT/'adapter/physical_map_examples/nus-scope.geojson').read_bytes())
         result = prepare_physical_map(ROOT/'data/osm/nus.osm',ROOT/'data/osm/nus.metadata.json',scope,

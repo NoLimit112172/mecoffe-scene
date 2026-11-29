@@ -27,6 +27,8 @@ def main(argv=None):
             command.add_argument('--osm',type=Path)
             command.add_argument('--metadata',type=Path)
             command.add_argument('--profile',choices=['ustc_legacy'])
+            command.add_argument('--overture',type=Path,help='Frozen Overture buildings GeoJSON (scripts/fetch_overture_buildings.py) to fill gaps')
+            command.add_argument('--overture-metadata',type=Path)
         else: command.add_argument('--input',type=Path,required=True)
     scenario_command=sub.add_parser('scenario', help='Prepare a map and simulation-time manifest')
     scenario_command.add_argument('--manifest', type=Path, required=True)
@@ -78,7 +80,12 @@ def main(argv=None):
             else:
                 if not args.osm or not args.metadata: raise MapInputError('missing_osm_input','provide --bbox or both --osm and --metadata')
                 osm,metadata=args.osm,args.metadata
-            bundle=build_from_osm(osm,metadata,profile=args.profile,**options)
+            overture=None
+            if args.overture:
+                if not args.overture_metadata: raise MapInputError('missing_overture_metadata','--overture needs --overture-metadata')
+                from .overture import read as read_overture
+                overture=read_overture(args.overture,args.overture_metadata)
+            bundle=build_from_osm(osm,metadata,profile=args.profile,overture=overture,**options)
         manifest=write_bundle(bundle,args.output_dir)
         print(json.dumps({'output':str(args.output_dir),'campus_id':manifest['campus_id'],**bundle['campus']['stats'],
                           'assignments':len(bundle['assignments']['assignments']),'warnings':bundle['campus'].get('warnings',[])},ensure_ascii=False))
