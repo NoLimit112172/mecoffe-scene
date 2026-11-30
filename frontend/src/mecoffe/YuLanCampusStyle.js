@@ -53,7 +53,7 @@ export class YuLanCampusStyle {
       // A gate building gets one facade per volume: raised upper storeys plus ground pieces beside the passage.
       const volumes = buildingVolumes(building)
       let group
-      if (volumes.length === 1) {
+      if (volumes[0].part === 'whole') {
         group = this.factory.createBuilding(building,{type,model,moduleWidth:Number(params.moduleWidth || 8)})
         group.position.y = mesh.position.y
       } else {

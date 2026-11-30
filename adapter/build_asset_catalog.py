@@ -181,8 +181,11 @@ def campus_prototypes():
             variants=poses if category=='character' else [{'id':'campus','title':'当前场景原型','params':{}}])
         row.update({'target':'component','scene_scope':'ustc','scene_instance':origin})
         return row
+    # Inventory geometry follows the source footprints and roads. Passage volumes live in the scene map.
     for building in campus['buildings']:
-        row=instance('building.campus.'+building['osm_id'].replace('/','-'),'building',{'generator':'campus-building','building':building},building.get('name') or building['osm_id'],YULAN,{'kind':'building','id':building['osm_id']})
+        footprint = {key: value for key, value in building.items()
+                     if key not in {'passage_ids', 'passage_clearance_m', 'ground_parts'}}
+        row=instance('building.campus.'+building['osm_id'].replace('/','-'),'building',{'generator':'campus-building','building':footprint},building.get('name') or building['osm_id'],YULAN,{'kind':'building','id':building['osm_id']})
         row['geometry_source']={'type':'osm','license':'ODbL-1.0','path':'scene/campus3d.json'};rows.append(row)
     for person in people:
         gender={'m':'male','f':'female','male':'male','female':'female'}.get(str(person.get('gender','')).lower())
@@ -201,7 +204,8 @@ def campus_prototypes():
     water=next(f for f in features if f['kind']=='water')
     for road in campus['roads']:
         if road['osm_id'] not in ['way/1242495999','way/1242496025']:continue
-        rows.append(instance('road.campus.'+road['osm_id'].replace('/','-'),'road',{'generator':'campus-bridge','road':road,'water':water},'校内跨水通行面 · '+road['osm_id'],PROCEDURAL,{'kind':'bridge','id':road['osm_id'],'illustrative':True}))
+        road_geometry = {key: value for key, value in road.items() if key != 'building_passage_ids'}
+        rows.append(instance('road.campus.'+road['osm_id'].replace('/','-'),'road',{'generator':'campus-bridge','road':road_geometry,'water':water},'校内跨水通行面 · '+road['osm_id'],PROCEDURAL,{'kind':'bridge','id':road['osm_id'],'illustrative':True}))
     return rows
 
 

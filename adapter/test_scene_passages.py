@@ -78,7 +78,6 @@ class PassageCase(unittest.TestCase):
             'indoor corridor': road(tags={'highway': 'corridor'}),
             'indoor footway': road(tags={'highway': 'footway', 'indoor': 'yes'}),
             'other level': road(tags={'level': '1'}),
-            'negative layer': road(tags={'layer': '-1'}),
             'grazes corner': road(points=[[-5, 0.5], [0.5, -5]]),
             'runs outside': road(points=[[-10, -1], [30, -1]]),
         }
@@ -87,6 +86,16 @@ class PassageCase(unittest.TestCase):
                 result = passages.apply(campus([building()], [item]))
                 self.assertNotIn('building_passages', result)
                 self.assertNotIn('building_passages', result['stats'])
+
+    def test_negative_layer_is_a_candidate_not_an_exclusion(self):
+        # Mappers often put an at-grade road on layer=-1 so it draws under the building.
+        passage, = passages.apply(campus([building()], [road(tags={'layer': '-1'})]))['building_passages']
+        self.assertEqual(passage['status'], 'needs_review')
+        self.assertTrue(any('negative layer' in note for note in passage['notes']))
+        tagged, = passages.apply(campus([building()], [road(tags={'layer': '-1', 'tunnel': 'building_passage'})]))['building_passages']
+        self.assertEqual((tagged['status'], tagged['notes']), ('tagged', []))
+        ramp = road(tags={'layer': '-1', 'tunnel': 'yes'})
+        self.assertNotIn('building_passages', passages.apply(campus([building()], [ramp])))
 
     def test_tags_do_not_override_indoor_or_lobby_entries(self):
         lobby = road(points=[[10, -10], [10, 6]], tags={'highway': 'footway', 'covered': 'yes'})

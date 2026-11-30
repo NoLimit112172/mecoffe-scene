@@ -156,7 +156,7 @@
   "schema_version": "mecoffe.scenario.v1",
   "simulation_data": true,
   "files": {
-    "campus3d.json": "e892d87164980f3822d567f2ba6625db51c045b329cb8535212b81013a790119",
+    "campus3d.json": "a4f026de86d0cfba88827bcfaa2fbba8ead2f2b94a59992cb684ef3e883e585a",
     "asset_assignments.json": "28580dc4dd96230ebe8fb417f24481ae15d2285f2b084ed16cc62f07359491b6",
     "landcover.json": "609ff4622bb2fb7555ef7584274fcf82bdcd5e8f0dea3991da4bb343510fef2c",
     "location_mapping.json": "d0a078ad27c566c6db4912138cd58f219c20af48080197d1174c5a8c5b9aff7d",

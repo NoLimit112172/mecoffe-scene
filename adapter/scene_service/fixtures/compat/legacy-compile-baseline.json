@@ -12579,12 +12579,12 @@
           ],
           "illustrative": true,
           "map_ref": {
-            "manifest_sha256": "24e233c377be3e7dd0b80cb43767c7ddac7afc9a97a787c94b4fc0d0e6479213",
+            "manifest_sha256": "6145c3fed43b0b300be1b5fe85041f2bc138d256ab747cf07a0970f2e18c0c07",
             "map_id": "ustc-history",
             "map_version": "1"
           },
           "mode": "map",
-          "result_sha256": "1a7b520bbe00ff3faab805481de94c34aabf1ee9f149096add73bef36dc1263c",
+          "result_sha256": "4ec32d1889e4c7019fe175cb8a7ed10e55f7255719c845f4126b7c3015cd523c",
           "rules": {
             "brand_prefs": {
               "合成品牌乙": {
@@ -12623,7 +12623,7 @@
               }
             }
           },
-          "scene_id": "scene_ec00b1d14928e5accc32e7aa",
+          "scene_id": "scene_c1a92211955c44f3d0cb9f6c",
           "scene_revision": 1,
           "schema_version": "scene.result.v2",
           "service_points": [
@@ -13386,12 +13386,12 @@
           ],
           "illustrative": true,
           "map_ref": {
-            "manifest_sha256": "24e233c377be3e7dd0b80cb43767c7ddac7afc9a97a787c94b4fc0d0e6479213",
+            "manifest_sha256": "6145c3fed43b0b300be1b5fe85041f2bc138d256ab747cf07a0970f2e18c0c07",
             "map_id": "ustc-history",
             "map_version": "1"
           },
           "mode": "map",
-          "result_sha256": "dab4ac5d46343ec2e8fa35b6ece2ed0bfc184609e397d64d56545a3a93db8116",
+          "result_sha256": "ad1c96aec87bd37981bfa3e03517909c6d89a2f7244d5b71ae7eb7048c5e1518",
           "rules": {
             "brand_prefs": {
               "合成品牌乙": {
@@ -13430,7 +13430,7 @@
               }
             }
           },
-          "scene_id": "scene_ba6541f5f2d9824924635584",
+          "scene_id": "scene_a9c4760fa4d90627da372dbc",
           "scene_revision": 1,
           "schema_version": "scene.result.v2",
           "service_points": [
@@ -14193,12 +14193,12 @@
           ],
           "illustrative": true,
           "map_ref": {
-            "manifest_sha256": "24e233c377be3e7dd0b80cb43767c7ddac7afc9a97a787c94b4fc0d0e6479213",
+            "manifest_sha256": "6145c3fed43b0b300be1b5fe85041f2bc138d256ab747cf07a0970f2e18c0c07",
             "map_id": "ustc-history",
             "map_version": "1"
           },
           "mode": "map",
-          "result_sha256": "abad0f7f08839e832f88dd29206d8f75bac0d49ca8fdd953af8db91372a10f3d",
+          "result_sha256": "79f7e445bfde1f93a42c70b0a4f205c1322169e3ffa69db0a42d2b78093dca9e",
           "rules": {
             "brand_prefs": {
               "合成品牌乙": {
@@ -14237,7 +14237,7 @@
               }
             }
           },
-          "scene_id": "scene_ea6dab665f247fd92e299f1d",
+          "scene_id": "scene_23c0baa165364e56689e9da6",
           "scene_revision": 1,
           "schema_version": "scene.result.v2",
           "service_points": [
@@ -14804,12 +14804,12 @@
           ],
           "illustrative": true,
           "map_ref": {
-            "manifest_sha256": "24e233c377be3e7dd0b80cb43767c7ddac7afc9a97a787c94b4fc0d0e6479213",
+            "manifest_sha256": "6145c3fed43b0b300be1b5fe85041f2bc138d256ab747cf07a0970f2e18c0c07",
             "map_id": "ustc-history",
             "map_version": "1"
           },
           "mode": "map",
-          "result_sha256": "bb2cc11ee548f45808a6eeae53085ce73ad7431e2332e4c7530949046341787b",
+          "result_sha256": "e5d4d207758992c04baf861337c32ab73a2eeaa10f069675c1a0b5ab77fbd5ca",
           "rules": {
             "brand_prefs": {
               "合成品牌乙": {
@@ -14848,7 +14848,7 @@
               }
             }
           },
-          "scene_id": "scene_1e2f4723f4a2fd9547bf741f",
+          "scene_id": "scene_c39f40335bf279dfd8c3879b",
           "scene_revision": 1,
           "schema_version": "scene.result.v2",
           "service_points": [
@@ -15611,12 +15611,12 @@
           ],
           "illustrative": true,
           "map_ref": {
-            "manifest_sha256": "24e233c377be3e7dd0b80cb43767c7ddac7afc9a97a787c94b4fc0d0e6479213",
+            "manifest_sha256": "6145c3fed43b0b300be1b5fe85041f2bc138d256ab747cf07a0970f2e18c0c07",
             "map_id": "ustc-history",
             "map_version": "1"
           },
           "mode": "map",
-          "result_sha256": "3c4c047a0bf2cbd3a7b37ff7823fc44099aa2256df2c8d61fbaaddc23d83af89",
+          "result_sha256": "161434b28a40f87a1826ccaa852abb04bab0a83fa882d61d12933879a3b74a1c",
           "rules": {
             "brand_prefs": {
               "合成品牌乙": {
@@ -15655,7 +15655,7 @@
               }
             }
           },
-          "scene_id": "scene_4692f61221fb2d21ea00acb4",
+          "scene_id": "scene_f772f93e3cbe03509c703ba9",
           "scene_revision": 1,
           "schema_version": "scene.result.v2",
           "service_points": [
@@ -16222,12 +16222,12 @@
           ],
           "illustrative": true,
           "map_ref": {
-            "manifest_sha256": "24e233c377be3e7dd0b80cb43767c7ddac7afc9a97a787c94b4fc0d0e6479213",
+            "manifest_sha256": "6145c3fed43b0b300be1b5fe85041f2bc138d256ab747cf07a0970f2e18c0c07",
             "map_id": "ustc-history",
             "map_version": "1"
           },
           "mode": "map",
-          "result_sha256": "894c63763cd2ea984836e2359820045032d750acc9b481fe1947271a2a83b494",
+          "result_sha256": "0fb8d047d916eabc4c3b1f25fc77d28fbf1a88fd177d6bf2f5c760bce10bfc69",
           "rules": {
             "brand_prefs": {
               "合成品牌乙": {
@@ -16266,7 +16266,7 @@
               }
             }
           },
-          "scene_id": "scene_5a441ea43661230d82882baa",
+          "scene_id": "scene_b58e270d557671d4e843832f",
           "scene_revision": 1,
           "schema_version": "scene.result.v2",
           "service_points": [
@@ -17029,12 +17029,12 @@
           ],
           "illustrative": true,
           "map_ref": {
-            "manifest_sha256": "24e233c377be3e7dd0b80cb43767c7ddac7afc9a97a787c94b4fc0d0e6479213",
+            "manifest_sha256": "6145c3fed43b0b300be1b5fe85041f2bc138d256ab747cf07a0970f2e18c0c07",
             "map_id": "ustc-history",
             "map_version": "1"
           },
           "mode": "map",
-          "result_sha256": "14fec04495aa39781126f5ec8dbea9f6a97bb4824d257618b911fd180121c0c1",
+          "result_sha256": "50ae894292f64072d8faad5c7f90783ebc262968149478a1f75bf941e73517fd",
           "rules": {
             "brand_prefs": {
               "合成品牌乙": {
@@ -17073,7 +17073,7 @@
               }
             }
           },
-          "scene_id": "scene_b1f7c73a388f5cbc152739e4",
+          "scene_id": "scene_9f06ab8b17bddb28b0bced8b",
           "scene_revision": 1,
           "schema_version": "scene.result.v2",
           "service_points": [
@@ -17836,12 +17836,12 @@
           ],
           "illustrative": true,
           "map_ref": {
-            "manifest_sha256": "24e233c377be3e7dd0b80cb43767c7ddac7afc9a97a787c94b4fc0d0e6479213",
+            "manifest_sha256": "6145c3fed43b0b300be1b5fe85041f2bc138d256ab747cf07a0970f2e18c0c07",
             "map_id": "ustc-history",
             "map_version": "1"
           },
           "mode": "map",
-          "result_sha256": "5b0c67dd613c5905a6ebfc965c0ce28161e89bf5bb9226f0167f07998953cb7c",
+          "result_sha256": "adf981850c83b78995c61438532c7e44e0ac967dc031406f124ae6c0afdb5742",
           "rules": {
             "brand_prefs": {
               "合成品牌乙": {
@@ -17880,7 +17880,7 @@
               }
             }
           },
-          "scene_id": "scene_878eb5adffbe29bec5356145",
+          "scene_id": "scene_2bdc7fcb17eb5924c1e0fe93",
           "scene_revision": 1,
           "schema_version": "scene.result.v2",
           "service_points": [
@@ -40346,7 +40346,7 @@
     "frontend/public/mecoffe/scenarios/nus-hourly/location_mapping.json": "a981d3d12286c28fdca0733521c44ee897372648445926de42d01eca555fde40",
     "frontend/public/mecoffe/scenarios/nus-hourly/scenario.json": "7b4f3be5ebbc2ed2fc084d3f1827018da74abe6f8de1bab5eaa35490f984adae",
     "frontend/public/mecoffe/scenarios/ustc-history/asset_assignments.json": "28580dc4dd96230ebe8fb417f24481ae15d2285f2b084ed16cc62f07359491b6",
-    "frontend/public/mecoffe/scenarios/ustc-history/campus3d.json": "e892d87164980f3822d567f2ba6625db51c045b329cb8535212b81013a790119",
+    "frontend/public/mecoffe/scenarios/ustc-history/campus3d.json": "a4f026de86d0cfba88827bcfaa2fbba8ead2f2b94a59992cb684ef3e883e585a",
     "frontend/public/mecoffe/scenarios/ustc-history/entrances.json": "eee81aa780b48efd535069900337ab5c3a816db77768be926cae569c8377b142",
     "frontend/public/mecoffe/scenarios/ustc-history/gis/boundary.geojson": "129f54793590b20c067b6be7e189ecb5d391908ae1de53172a1596a1bc8efd59",
     "frontend/public/mecoffe/scenarios/ustc-history/gis/buildings.geojson": "e8e89fa40d843e39add116dab841e13cf97f37b967c3b7866541065113781b59",
@@ -40357,7 +40357,7 @@
     "frontend/public/mecoffe/scenarios/ustc-history/gis/water.geojson": "76a8e0109ed64894a1da92848dc1b2c78aaf65b002f2005e5d18f4846f6066c1",
     "frontend/public/mecoffe/scenarios/ustc-history/landcover.json": "609ff4622bb2fb7555ef7584274fcf82bdcd5e8f0dea3991da4bb343510fef2c",
     "frontend/public/mecoffe/scenarios/ustc-history/location_mapping.json": "d0a078ad27c566c6db4912138cd58f219c20af48080197d1174c5a8c5b9aff7d",
-    "frontend/public/mecoffe/scenarios/ustc-history/scenario.json": "24e233c377be3e7dd0b80cb43767c7ddac7afc9a97a787c94b4fc0d0e6479213",
+    "frontend/public/mecoffe/scenarios/ustc-history/scenario.json": "6145c3fed43b0b300be1b5fe85041f2bc138d256ab747cf07a0970f2e18c0c07",
     "frontend/public/mecoffe/scenarios/ustc-history/surroundings.json": "1b5c0a832945c51e1f12c7138b3d4bfa69e0aa88ff3e82ea5bd5ce01498de5f0",
     "frontend/public/mecoffe/scenarios/ustc-history/trajectory.json": "5f0dab8be406725e9842d3282b88f6ef1081427d60af109274742518d33b22bf",
     "frontend/tests/fixtures/scene-auto/maps/synthetic-auto/1/ai-evidence.json": "91467a069c2fc8d21c494c92da4779f28f233b01890318ed082cabd31dfa4408",

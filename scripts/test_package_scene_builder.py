@@ -72,7 +72,9 @@ class PackageSceneBuilderTests(unittest.TestCase):
                     "payload/adapter/scene_service/compiler.py",
                     "payload/adapter/scene_service/issues.py",
                     "payload/adapter/scene_service/issue_messages.json",
+                    "payload/data/maps/ustc-gaoxin/reproduction-v1-v2.zip",
                     "payload/data/maps/ustc-gaoxin/review-annotations.v2.json",
+                    "payload/data/osm/ustc_gaoxin.passage-decisions.json",
                 } <= names)
                 annotations = "data/maps/ustc-gaoxin/review-annotations.v2.json"
                 self.assertEqual(archive.read("payload/" + annotations), (ROOT / annotations).read_bytes())
@@ -99,6 +101,11 @@ for info in pkgutil.walk_packages(service.__path__, service.__name__ + '.'):
     assert Path(module.__file__).resolve().is_relative_to(payload)
 assert callable(service.compile_scene)
 assert service.describe_issue('INVALID_INPUT')['user_message']
+from adapter import osm_to_campus3d as legacy
+from adapter.scene_builder import build_from_osm
+campus = build_from_osm(legacy.OSM_PATH, legacy.METADATA_PATH, profile='ustc_legacy')['campus']
+passages = campus['building_passages']
+assert len(passages) == 5 and all(passage['status'] == 'confirmed' for passage in passages)
 """
             task = subprocess.run(
                 [sys.executable, "-I", "-c", isolated_import, str(payload), str(ROOT)],

@@ -1,0 +1,14 @@
+{
+  "schema_version": "mecoffe.passage-decisions.v1",
+  "osm_sha256": "663062802ab35914d085a7a97d2be29001d0d6bc786b69b688608bdd37ee6437",
+  "decided_by": "project owner, reviewing the 3D campus view",
+  "decided_on": "2026-11-30",
+  "note": "OSM has no tunnel=building_passage tags here. These roads cross the outlines and the owner identified the buildings as gate buildings with a road underneath. Clearance and width are display defaults, not surveyed.",
+  "decisions": {
+    "passage/way/1435368251/way/1242496022/0": {"status": "confirmed", "building": "3号楼"},
+    "passage/way/1435368252/way/1242496022/0": {"status": "confirmed", "building": "2号楼"},
+    "passage/way/1435368253/way/1242496022/0": {"status": "confirmed", "building": "1号楼"},
+    "passage/way/1435377505/way/1242495999/0": {"status": "confirmed", "building": "学生食堂A区"},
+    "passage/way/1435377506/way/1242496023/0": {"status": "confirmed", "building": "学生食堂B区"}
+  }
+}

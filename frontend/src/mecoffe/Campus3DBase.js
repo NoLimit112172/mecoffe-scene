@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { TERRAIN_LEVELS as L, campusRoadWidth, offsetTerrainRing, openRing, roadCorridors, subtractTerrainCuts, terrainBaseBounds } from './campus3dTerrain.js'
+import { buildingVolumes } from './buildingVolumes.js'
 
 function shapeOf(outer,holes=[]) {
   const shape=new THREE.Shape(openRing(outer).map(([x,y])=>new THREE.Vector2(x,y)))
@@ -79,11 +80,15 @@ export class Campus3DBase {
       this.mesh(polygonGeometry(edgePieces,L.campusCurb,L.outsideTop),this.material('#d4d1bd'),'校园边界：路缘基座')
     }
     for(const building of this.campus.buildings||[]) {
-      const outer=offsetTerrainRing(building.polygon,.75)
-      const holes=(building.holes||[]).map(hole=>offsetTerrainRing(hole,-.75))
-      const foundation=this.extrude(outer,holes,L.campusRoad,L.buildingBase,'#c6bba2',`建筑基座 ${building.osm_id}`)
-      foundation.userData.illustrative=true
-      this.contactShadow(building.polygon,L.campusGrass+.015,3.2,.19)
+      for(const volume of buildingVolumes(building)) {
+        if(volume.base>0)continue
+        // Keep the passage width clear of foundation overhangs.
+        const outer=volume.part==='whole'?offsetTerrainRing(volume.polygon,.75):volume.polygon
+        const holes=volume.part==='whole'?volume.holes.map(hole=>offsetTerrainRing(hole,-.75)):volume.holes
+        const foundation=this.extrude(outer,holes,L.campusRoad,L.buildingBase,'#c6bba2',`建筑基座 ${building.osm_id}`)
+        foundation.userData.illustrative=true
+        this.contactShadow(volume.polygon,L.campusGrass+.015,3.2,.19)
+      }
     }
     for(const road of this.campus.roads||[]) {
       const width=campusRoadWidth(road)/2+.75

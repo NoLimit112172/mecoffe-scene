@@ -10,7 +10,7 @@
 
 ## 复现正式中科大地图
 
-解压归档后进入 `payload/`。主线的发布脚本从归档里的预处理几何复现 `ustc-gaoxin/1`，同时生成用途证据、`quality.json` 和 `scene.map-manifest.v1` 清单。预处理输入沿用公开的预览地图几何，其中建筑 GIS 图层采用正式版公开字节，以保留坐标的数值序列化。归档里的输入清单也记录了该图层的实际摘要。
+解压归档后进入 `payload/`。发布脚本从 `data/maps/ustc-gaoxin/reproduction-v1-v2.zip` 复现 `ustc-gaoxin/1` 和 `ustc-gaoxin/2`，重新生成用途证据、`quality.json` 和 `scene.map-manifest.v1` 清单。冻结归档取自提交 `050fa65c405d3c1d6879e234f3f3d5a9ebb44616` 中的 `frontend/public/mecoffe/scenarios/ustc-history/`，保留几何图层、入口、素材分配和地图样式，剔除模拟轨迹、位置映射和 GIS 中的示意要素及模拟位置关联。发布脚本解压前校验 ZIP 的 SHA-256。新地图版本继续使用当前预览地图。
 
 ```sh
 python3.11 -B -S -c 'from zoneinfo import ZoneInfo; ZoneInfo("Asia/Shanghai")'

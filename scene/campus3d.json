@@ -511,7 +511,71 @@
       "levels": 6,
       "height_m": 19.2,
       "levels_source": "default",
-      "height_source": "default"
+      "height_source": "default",
+      "passage_ids": [
+        "passage/way/1435368251/way/1242496022/0"
+      ],
+      "passage_clearance_m": 4.5,
+      "ground_parts": [
+        {
+          "polygon": [
+            [
+              -206.993,
+              -307.045
+            ],
+            [
+              -191.773,
+              -301.322
+            ],
+            [
+              -199.284,
+              -281.34
+            ],
+            [
+              -208.833,
+              -284.931
+            ],
+            [
+              -206.993,
+              -307.045
+            ]
+          ],
+          "holes": []
+        },
+        {
+          "polygon": [
+            [
+              -261.103,
+              -288.112
+            ],
+            [
+              -261.726,
+              -310.673
+            ],
+            [
+              -219.748,
+              -311.841
+            ],
+            [
+              -210.885,
+              -308.508
+            ],
+            [
+              -212.725,
+              -286.395
+            ],
+            [
+              -220.277,
+              -289.235
+            ],
+            [
+              -261.103,
+              -288.112
+            ]
+          ],
+          "holes": []
+        }
+      ]
     },
     {
       "osm_id": "way/1435368252",
@@ -552,7 +616,71 @@
       "levels": 6,
       "height_m": 19.2,
       "levels_source": "default",
-      "height_source": "default"
+      "height_source": "default",
+      "passage_ids": [
+        "passage/way/1435368252/way/1242496022/0"
+      ],
+      "passage_clearance_m": 4.5,
+      "ground_parts": [
+        {
+          "polygon": [
+            [
+              -181.784,
+              -361.253
+            ],
+            [
+              -173.812,
+              -358.332
+            ],
+            [
+              -180.983,
+              -338.739
+            ],
+            [
+              -192.831,
+              -343.075
+            ],
+            [
+              -181.784,
+              -361.253
+            ]
+          ],
+          "holes": []
+        },
+        {
+          "polygon": [
+            [
+              -242.027,
+              -345.8
+            ],
+            [
+              -242.348,
+              -366.749
+            ],
+            [
+              -198.604,
+              -367.416
+            ],
+            [
+              -185.612,
+              -362.656
+            ],
+            [
+              -196.66,
+              -344.477
+            ],
+            [
+              -201.948,
+              -346.412
+            ],
+            [
+              -242.027,
+              -345.8
+            ]
+          ],
+          "holes": []
+        }
+      ]
     },
     {
       "osm_id": "way/1435368253",
@@ -593,7 +721,71 @@
       "levels": 6,
       "height_m": 19.2,
       "levels_source": "default",
-      "height_source": "default"
+      "height_source": "default",
+      "passage_ids": [
+        "passage/way/1435368253/way/1242496022/0"
+      ],
+      "passage_clearance_m": 4.5,
+      "ground_parts": [
+        {
+          "polygon": [
+            [
+              -148.141,
+              -415.4
+            ],
+            [
+              -137.371,
+              -411.405
+            ],
+            [
+              -144.646,
+              -391.801
+            ],
+            [
+              -159.545,
+              -397.326
+            ],
+            [
+              -148.141,
+              -415.4
+            ]
+          ],
+          "holes": []
+        },
+        {
+          "polygon": [
+            [
+              -206.011,
+              -398.751
+            ],
+            [
+              -206.427,
+              -419.945
+            ],
+            [
+              -162.701,
+              -420.801
+            ],
+            [
+              -151.973,
+              -416.822
+            ],
+            [
+              -163.377,
+              -398.748
+            ],
+            [
+              -165.516,
+              -399.541
+            ],
+            [
+              -206.011,
+              -398.751
+            ]
+          ],
+          "holes": []
+        }
+      ]
     },
     {
       "osm_id": "way/1435370291",
@@ -1251,7 +1443,75 @@
       "levels": 3,
       "height_m": 9.6,
       "levels_source": "default",
-      "height_source": "default"
+      "height_source": "default",
+      "passage_ids": [
+        "passage/way/1435377505/way/1242495999/0"
+      ],
+      "passage_clearance_m": 4.5,
+      "ground_parts": [
+        {
+          "polygon": [
+            [
+              -240.827,
+              -160.849
+            ],
+            [
+              -211.713,
+              -202.393
+            ],
+            [
+              -182.906,
+              -184.987
+            ],
+            [
+              -204.112,
+              -159.615
+            ],
+            [
+              -240.827,
+              -160.849
+            ]
+          ],
+          "holes": []
+        },
+        {
+          "polygon": [
+            [
+              -208.261,
+              -207.318
+            ],
+            [
+              -196.175,
+              -224.564
+            ],
+            [
+              -207.116,
+              -310.874
+            ],
+            [
+              -170.93,
+              -304.346
+            ],
+            [
+              -158.222,
+              -226.154
+            ],
+            [
+              -165.46,
+              -205.861
+            ],
+            [
+              -179.013,
+              -189.645
+            ],
+            [
+              -208.261,
+              -207.318
+            ]
+          ],
+          "holes": []
+        }
+      ]
     },
     {
       "osm_id": "way/1435377506",
@@ -1296,7 +1556,75 @@
       "levels": 3,
       "height_m": 9.6,
       "levels_source": "default",
-      "height_source": "default"
+      "height_source": "default",
+      "passage_ids": [
+        "passage/way/1435377506/way/1242496023/0"
+      ],
+      "passage_clearance_m": 4.5,
+      "ground_parts": [
+        {
+          "polygon": [
+            [
+              -106.488,
+              -423.597
+            ],
+            [
+              -129.736,
+              -425.471
+            ],
+            [
+              -144.646,
+              -417.788
+            ],
+            [
+              -202.109,
+              -325.907
+            ],
+            [
+              -167.226,
+              -316.845
+            ],
+            [
+              -114.525,
+              -393.981
+            ],
+            [
+              -105.981,
+              -394.246
+            ],
+            [
+              -106.488,
+              -423.597
+            ]
+          ],
+          "holes": []
+        },
+        {
+          "polygon": [
+            [
+              -22.529,
+              -416.831
+            ],
+            [
+              -100.478,
+              -423.113
+            ],
+            [
+              -99.983,
+              -394.433
+            ],
+            [
+              -21.414,
+              -396.872
+            ],
+            [
+              -22.529,
+              -416.831
+            ]
+          ],
+          "holes": []
+        }
+      ]
     },
     {
       "osm_id": "way/1435377507",
@@ -1954,6 +2282,9 @@
         "node/11546061694",
         "node/11546057947",
         "node/11546057925"
+      ],
+      "building_passage_ids": [
+        "passage/way/1435377505/way/1242495999/0"
       ]
     },
     {
@@ -2765,6 +3096,11 @@
         "node/11546061731",
         "node/11546061716",
         "node/11546061717"
+      ],
+      "building_passage_ids": [
+        "passage/way/1435368251/way/1242496022/0",
+        "passage/way/1435368252/way/1242496022/0",
+        "passage/way/1435368253/way/1242496022/0"
       ]
     },
     {
@@ -2793,6 +3129,9 @@
         "node/11546061718",
         "node/11546061720",
         "node/11546061719"
+      ],
+      "building_passage_ids": [
+        "passage/way/1435377506/way/1242496023/0"
       ]
     },
     {
@@ -6035,8 +6374,147 @@
     "graph_nodes": 195,
     "graph_edges": 234,
     "graph_components": 2,
-    "default_height_buildings": 31
+    "default_height_buildings": 31,
+    "building_passages": 5,
+    "building_passage_candidates": 0
   },
   "illustrative": true,
-  "notice": "建筑与道路来自 OpenStreetMap；人物所在楼栋与行走路线为展示层示意，OASIS 没有位置数据"
+  "notice": "建筑与道路来自 OpenStreetMap；人物所在楼栋与行走路线为展示层示意，OASIS 没有位置数据",
+  "building_passages": [
+    {
+      "id": "passage/way/1435368251/way/1242496022/0",
+      "building_id": "way/1435368251",
+      "road_id": "way/1242496022",
+      "highway": "service",
+      "source": "geometry",
+      "osm_tag": null,
+      "status": "confirmed",
+      "path": [
+        [
+          -210.779,
+          -285.663
+        ],
+        [
+          -208.939,
+          -307.777
+        ]
+      ],
+      "length_m": 22.19,
+      "width_m": 4.0,
+      "width_source": "default",
+      "clearance_m": 4.5,
+      "clearance_source": "default",
+      "notes": [],
+      "decided": true
+    },
+    {
+      "id": "passage/way/1435368252/way/1242496022/0",
+      "building_id": "way/1435368252",
+      "road_id": "way/1242496022",
+      "highway": "service",
+      "source": "geometry",
+      "osm_tag": null,
+      "status": "confirmed",
+      "path": [
+        [
+          -194.746,
+          -343.776
+        ],
+        [
+          -183.698,
+          -361.954
+        ]
+      ],
+      "length_m": 21.272,
+      "width_m": 4.0,
+      "width_source": "default",
+      "clearance_m": 4.5,
+      "clearance_source": "default",
+      "notes": [],
+      "decided": true
+    },
+    {
+      "id": "passage/way/1435368253/way/1242496022/0",
+      "building_id": "way/1435368253",
+      "road_id": "way/1242496022",
+      "highway": "service",
+      "source": "geometry",
+      "osm_tag": null,
+      "status": "confirmed",
+      "path": [
+        [
+          -161.461,
+          -398.037
+        ],
+        [
+          -150.057,
+          -416.111
+        ]
+      ],
+      "length_m": 21.371,
+      "width_m": 4.0,
+      "width_source": "default",
+      "clearance_m": 4.5,
+      "clearance_source": "default",
+      "notes": [],
+      "decided": true
+    },
+    {
+      "id": "passage/way/1435377505/way/1242495999/0",
+      "building_id": "way/1435377505",
+      "road_id": "way/1242495999",
+      "highway": "residential",
+      "source": "geometry",
+      "osm_tag": null,
+      "status": "confirmed",
+      "path": [
+        [
+          -209.987,
+          -204.855
+        ],
+        [
+          -180.96,
+          -187.316
+        ]
+      ],
+      "length_m": 33.915,
+      "width_m": 6.0,
+      "width_source": "default",
+      "clearance_m": 4.5,
+      "clearance_source": "default",
+      "notes": [
+        "road has a negative layer; confirm it is at ground level, not a ramp or basement road"
+      ],
+      "decided": true
+    },
+    {
+      "id": "passage/way/1435377506/way/1242496023/0",
+      "building_id": "way/1435377506",
+      "road_id": "way/1242496023",
+      "highway": "residential",
+      "source": "geometry",
+      "osm_tag": null,
+      "status": "confirmed",
+      "path": [
+        [
+          -103.483,
+          -423.355
+        ],
+        [
+          -102.982,
+          -394.339
+        ]
+      ],
+      "length_m": 29.02,
+      "width_m": 6.0,
+      "width_source": "default",
+      "clearance_m": 4.5,
+      "clearance_source": "default",
+      "notes": [
+        "road has a negative layer; confirm it is at ground level, not a ramp or basement road"
+      ],
+      "decided": true
+    }
+  ],
+  "building_passage_policy": "Roads tagged tunnel=building_passage or covered=yes/arcade are passages. A road that enters and leaves a building outline without those tags is only a candidate (needs_review) until confirmed. Tagged and confirmed passages lift the building above the clearance and remove the corridor from its ground storey; road geometry and the walk graph are unchanged. Default clearance/width are display assumptions, not surveyed values."
 }

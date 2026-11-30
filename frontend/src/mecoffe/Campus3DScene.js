@@ -449,7 +449,11 @@ export class Campus3DScene {
           shops.length ? `#${BRAND_COLORS[shops[0].ordinal % BRAND_COLORS.length].toString(16).padStart(6, '0')}` : '#294e48')
       }
     }
-    if(this.indoor){this.doorMarkers=new Campus3DEntrances({scene:this.scene,campus:this.campus,entrances:this.indoor.entrances,elevation:p=>this.personElevation(p)});if(this.host?.dataset)this.host.dataset.entranceCount=String(this.doorMarkers.frames.size)}
+    if(this.indoor){
+      this.doorMarkers=new Campus3DEntrances({scene:this.scene,campus:this.campus,entrances:this.indoor.entrances,
+        buildingPassages:this.campus.building_passages,elevation:p=>this.personElevation(p)})
+      if(this.host?.dataset)this.host.dataset.entranceCount=String(this.doorMarkers.frames.size)
+    }
     this.shopMarkers = new Map()
     for (const brandId of this.brandColors.keys()) {
       const anchor = this.routing.anchors.get(brandLocationKey(this.index,brandId))

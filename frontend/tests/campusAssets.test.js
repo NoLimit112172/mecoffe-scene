@@ -38,7 +38,9 @@ test('every building, person, sports field, lake and cross-water surface has its
   const instances=ASSET_CATALOG.prototypes.filter(p=>p.scene_instance)
   assert.equal(instances.filter(p=>p.scene_instance.kind==='building').length,campus.buildings.length)
   assert.equal(instances.filter(p=>p.scene_instance.kind==='person').length,people.length)
-  for(const b of campus.buildings)assert.deepEqual(getPrototype('building.campus.'+b.osm_id.replace('/','-')).params.building,b)
+  for (const {ground_parts, passage_clearance_m, passage_ids, ...footprint} of campus.buildings) {
+    assert.deepEqual(getPrototype('building.campus.'+footprint.osm_id.replace('/','-')).params.building,footprint)
+  }
   for(const f of features.filter(f=>['water','pitch'].includes(f.kind)))assert.deepEqual(getPrototype('landcover.campus.'+f.osm_id.replace('/','-')).params.feature,f)
   const display=createDisplayCampus(campus,{landcovers:features}),s=buildSpatialEnvironment(display.campus,display.landcovers)
   assert.equal(instances.filter(p=>p.scene_instance.kind==='bridge').length,s.bridges.length)

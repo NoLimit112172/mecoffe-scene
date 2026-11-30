@@ -24,6 +24,8 @@ OSM_PATH = ROOT / "data/osm/ustc_gaoxin.osm"
 METADATA_PATH = ROOT / "data/osm/ustc_gaoxin.metadata.json"
 OUTPUT_PATH = ROOT / "scene/campus3d.json"
 MAPPING_PATH = ROOT / "scene/campus3d_mapping.json"
+PASSAGE_DECISIONS_PATH = ROOT / "data/osm/ustc_gaoxin.passage-decisions.json"
+PASSAGE_DECISIONS_SCHEMA = "mecoffe.passage-decisions.v1"
 PUBLIC_DIR = ROOT / "frontend/public/mecoffe"
 BBOX = (117.1194, 31.8180, 117.1283, 31.8270)
 SOURCE_URL = "https://api.openstreetmap.org/api/0.6/map?bbox=117.1194,31.8180,117.1283,31.8270"
@@ -51,11 +53,11 @@ def sha256_of(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def write_json(path, value):
+def write_json(path, value, *, newline=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline=newline)
     temporary.replace(path)
 
 
@@ -203,8 +205,61 @@ def graph_components(graph):
     return sorted(components, key=lambda component: (-len(component), min(component)))
 
 
-def convert(osm_path=OSM_PATH, metadata_path=METADATA_PATH):
-    root = ET.parse(osm_path).getroot()
+def read_passage_decisions(path, osm_sha256, *, allow_snapshot_mismatch=False):
+    """Reviewed gate-building candidates: {passage id: 'confirmed' | 'rejected'}.
+
+    The review belongs to one OSM snapshot; a refreshed snapshot must be reviewed again.
+    """
+    document = json.loads(Path(path).read_text(encoding="utf-8"))
+    if (not isinstance(document, dict)
+            or document.get("schema_version") != PASSAGE_DECISIONS_SCHEMA
+            or not isinstance(document.get("decisions"), dict)
+            or not isinstance(document.get("osm_sha256"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", document["osm_sha256"])):
+        raise ValueError("门洞楼确认记录格式无效")
+    if document["osm_sha256"] != osm_sha256:
+        if allow_snapshot_mismatch:
+            return None
+        raise ValueError("门洞楼确认记录不属于当前 OSM 快照，请重新确认")
+    return {key: entry.get("status") if isinstance(entry, dict) else entry
+            for key, entry in document["decisions"].items()}
+
+
+def default_passage_decisions(osm_sha256):
+    """The committed review applies only to the snapshot it was made for."""
+    try:
+        return read_passage_decisions(PASSAGE_DECISIONS_PATH, osm_sha256, allow_snapshot_mismatch=True)
+    except FileNotFoundError:
+        return None
+
+
+def attach_passages(campus, tags_by_id, decisions=None):
+    """Detect roads under buildings using the raw OSM tags, then drop the tags again."""
+    try:
+        from adapter.scene_builder import passages
+    except ImportError:  # run as a script: the adapter directory is on sys.path
+        from scene_builder import passages
+    features = campus["buildings"] + campus["roads"]
+    # Two clipped sections of one OSM way can each have a passage.
+    split_roads = [road for road in campus["roads"] if road["segment"]]
+    for road in split_roads:
+        road["feature_id"] = f'{road["osm_id"]}/segment/{road["segment"]}'
+    for feature in features:
+        feature["tags"] = tags_by_id[feature["osm_id"]]
+    try:
+        passages.apply(campus, decisions)
+    finally:
+        for feature in features:
+            feature.pop("tags", None)
+        for road in split_roads:
+            road.pop("feature_id", None)
+    return campus
+
+
+def convert(osm_path=OSM_PATH, metadata_path=METADATA_PATH, *, passage_decisions_path=None):
+    osm_bytes = Path(osm_path).read_bytes()
+    osm_sha256 = hashlib.sha256(osm_bytes).hexdigest()
+    root = ET.fromstring(osm_bytes)
     raw_nodes = {node.get("id"): (float(node.get("lon")), float(node.get("lat")))
                  for node in root.findall("node")}
     ways = {way.get("id"): way for way in root.findall("way")}
@@ -307,13 +362,14 @@ def convert(osm_path=OSM_PATH, metadata_path=METADATA_PATH):
                 graph_edges.append({"source": f"node/{a_ref}", "target": f"node/{b_ref}",
                                     "length_m": round(length, 6), "osm_way_id": f"way/{key}"})
     metadata = json.loads(Path(metadata_path).read_text(encoding="utf-8"))
-    if metadata.get("sha256") != sha256_of(osm_path):
+    if metadata.get("sha256") != osm_sha256:
         raise ValueError("OSM 原始文件与下载元数据的 SHA-256 不一致")
     all_boundary = [point for ring in outer_rings for point in ring]
+    tags_by_id = {f"way/{key}": tags_of(way) for key, way in ways.items()}
     graph = {"directed": False, "nodes": sorted(graph_nodes.values(), key=lambda node: node["id"]),
              "edges": graph_edges,
              "policy": "Only consecutive shared OSM nodes within the download bbox; no geometric-intersection shortcuts. Vehicle oneway tags do not restrict walking. foot/access restrictions are respected where tagged; missing restrictions do not certify real-world access."}
-    return {
+    campus = {
         "schema_version": "mecoffe.campus3d.v1", "campus_id": "ustc_gaoxin_osm",
         "title": tags_of(relation).get("name", "中科大高新校区"),
         "source": {**metadata, "relation_id": RELATION_ID,
@@ -339,6 +395,9 @@ def convert(osm_path=OSM_PATH, metadata_path=METADATA_PATH):
         "illustrative": True,
         "notice": "建筑与道路来自 OpenStreetMap；人物所在楼栋与行走路线为展示层示意，OASIS 没有位置数据",
     }
+    passage_decisions = (default_passage_decisions(osm_sha256) if passage_decisions_path is None else
+                         read_passage_decisions(passage_decisions_path, osm_sha256))
+    return attach_passages(campus, tags_by_id, passage_decisions)
 
 
 def validate_mapping(campus, mapping):
@@ -369,15 +428,18 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, default=OUTPUT_PATH)
     parser.add_argument("--mapping", type=Path, default=MAPPING_PATH)
     parser.add_argument("--public-dir", type=Path, default=PUBLIC_DIR)
+    parser.add_argument("--passage-decisions", type=Path,
+                        help="reviewed gate-building candidates; defaults to the committed review of the saved snapshot")
     args = parser.parse_args(argv)
     try:
         if args.download:
             download(args.osm, args.metadata)
-        campus = convert(args.osm, args.metadata)
+        campus = convert(args.osm, args.metadata, passage_decisions_path=args.passage_decisions)
         mapping = json.loads(args.mapping.read_text(encoding="utf-8"))
         validate_mapping(campus, mapping)
-        write_json(args.output, campus)
-        write_json(args.public_dir / "campus3d.json", campus)
+        # Public copies and provenance hashes use CRLF on every platform.
+        write_json(args.output, campus, newline="\r\n")
+        write_json(args.public_dir / "campus3d.json", campus, newline="\r\n")
         write_json(args.public_dir / "campus3d_mapping.json", mapping)
         print(json.dumps({"output": str(args.output), **campus["stats"]}, ensure_ascii=False))
         return 0

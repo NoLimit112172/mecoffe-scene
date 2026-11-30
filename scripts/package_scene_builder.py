@@ -67,7 +67,9 @@ def package_builder(catalog, legacy_map_dir, output_dir, source_commit):
         "scripts/prepare-physical-map.py",
         "data/examples/offline-map.geojson",
         "adapter/physical_map_examples/nus-scope.geojson",
+        "data/maps/ustc-gaoxin/reproduction-v1-v2.zip",
         "data/maps/ustc-gaoxin/review-annotations.v2.json",
+        "data/osm/ustc_gaoxin.passage-decisions.json",
     )
     files = {name: ROOT / name for name in relative_files}
     files.update(service_files())
