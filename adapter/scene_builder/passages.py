@@ -71,7 +71,8 @@ def _excluded(tags):
     if str(tags.get('bridge', '')).strip().lower() not in ('', 'no', 'false', '0'): return 'bridge'
     if str(tags.get('indoor', '')).strip().lower() not in ('', 'no'): return 'indoor'
     if str(tags.get('level', '0')).strip() not in ('', '0'): return 'non_ground_level'
-    if _layer(tags) < 0: return 'below_ground_layer'
+    # A negative layer alone is not excluded: mappers often draw an at-grade road
+    # with layer=-1 just so it renders below the building it passes under.
     return None
 
 
@@ -282,6 +283,8 @@ def detect(buildings, roads):
                 clearance, clearance_source = _clearance(tags, building)
                 notes = []
                 if not through: notes.append('road ends inside the building outline')
+                if _layer(tags) < 0 and not tag:
+                    notes.append('road has a negative layer; confirm it is at ground level, not a ramp or basement road')
                 if kind == 'open_roof': notes.append('building is tagged as an open roof/carport')
                 records.append({
                     'id': f'passage/{building["osm_id"]}/{road_id}/{index}',

@@ -63,6 +63,21 @@ test('real campus grass is physically cut away from every road centreline and ba
       assert.ok(!base.grassPieces.some(piece=>pointInRing(point,piece)),`${road.osm_id}: grass covers route centre`)
     }
   }
+  const confirmed=display.campus.building_passages.filter(passage=>passage.status==='confirmed')
+  assert.equal(confirmed.length,5)
+  scene.updateMatrixWorld(true)
+  const ray=new THREE.Raycaster(undefined,new THREE.Vector3(0,-1,0))
+  for(const passage of confirmed) {
+    const foundations=base.group.children.filter(mesh=>mesh.name===`建筑基座 ${passage.building_id}`)
+    assert.equal(foundations.length,2)
+    for(let i=1;i<passage.path.length;i++) {
+      const [a,b]=passage.path.slice(i-1,i+1)
+      for(const t of [0,.5,1]) {
+        ray.ray.origin.set(a[0]+t*(b[0]-a[0]),L.buildingBase+1,-(a[1]+t*(b[1]-a[1])))
+        assert.equal(ray.intersectObjects(foundations,false).length,0,`${passage.id}: foundation covers passage`)
+      }
+    }
+  }
   let meshCount=0
   base.group.traverse(object=>{if(object.isMesh){meshCount++;assert.ok([...object.geometry.attributes.position.array].every(Number.isFinite))}})
   assert.ok(meshCount>10)

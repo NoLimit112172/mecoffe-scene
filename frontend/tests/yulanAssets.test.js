@@ -163,6 +163,26 @@ test('optional campus style leaves default meshes alone, restores visibility and
   assert.equal(style.group.parent,null)
 })
 
+test('YuLan uses only the raised volume when a passage has no ground pieces', async () => {
+  const canopy = {osm_id:'canopy', polygon:[[0,0],[2,0],[2,2],[0,0]], height_m:9, passage_clearance_m:4, ground_parts:[]}
+  const procedural = new THREE.Mesh()
+  procedural.position.y = 5
+  const style = new YuLanCampusStyle({
+    scene:new THREE.Scene(), campus:{buildings:[canopy]}, buildingMeshes:new Map([[canopy.osm_id,procedural]]),
+    resolvePrototype:() => ({id:'building.yulan.house21',params:{atlasType:21}}),
+    inspectableBuildings:new Set([canopy.osm_id]),
+  })
+  const volumes = []
+  await style.init({factory:{createBuilding:building => {
+    volumes.push(building)
+    return new THREE.Group()
+  }}})
+  assert.equal(volumes.length,1)
+  assert.equal(volumes[0].height_m,5)
+  assert.equal(style.inspectableGroups.get(canopy.osm_id).children[0].position.y,5)
+  style.dispose()
+})
+
 test('optional tree relief uses three shared catalog geometries and restores accepted trees across quality switches',async()=>{
   const scene=new THREE.Scene(),trees=new THREE.Group(),unrelated=new THREE.Group()
   const points=Array.from({length:10},(_,index)=>({x:index*10,y:index*3,angle:index*.1,scale:1}))

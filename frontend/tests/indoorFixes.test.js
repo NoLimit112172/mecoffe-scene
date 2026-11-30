@@ -37,6 +37,23 @@ test('each USTC building has one wall-centred door, facing normal to the facade'
   }
   doors.dispose()
 })
+test('entrance labels remain while solid markers leave the confirmed USTC passages open',()=>{
+  const overlapping=new Set(['way/1435368251','way/1435368253'])
+  const doors=new Campus3DEntrances({scene:new THREE.Scene(),campus,entrances,buildingPassages:campus.building_passages})
+  try {
+    assert.equal(doors.frames.size,entrances.entrances.length)
+    const visibleEntries=entrances.entrances.filter(entry=>!overlapping.has(entry.building_id))
+    assert.equal(doors.panel.count,visibleEntries.length)
+    assert.equal(doors.rim.count,visibleEntries.length*3)
+    assert.equal(doors.threshold.count,visibleEntries.length)
+    visibleEntries.forEach((entry,i)=>{
+      const matrix=new THREE.Matrix4()
+      doors.panel.getMatrixAt(i,matrix)
+      const center=new THREE.Vector3().setFromMatrixPosition(matrix)
+      assert.ok(Math.hypot(center.x-entry.point[0],-center.z-entry.point[1])<.29)
+    })
+  } finally {doors.dispose()}
+})
 test('every purchase corridor begins and ends at the same single doors, in both directions',async()=>{
   const m=motion();await m.prepareRoutes()
   for(const [key,path]of m.routes){assert(path,key);const [home,shop]=key.split('|'),a=m.routing.anchors.get(home).door.point,b=m.routing.anchors.get(shop).door.point

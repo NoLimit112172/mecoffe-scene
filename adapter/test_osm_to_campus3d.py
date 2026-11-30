@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 import osm_to_campus3d as adapter
@@ -151,12 +152,71 @@ class Campus3DCase(unittest.TestCase):
         self.assertEqual(json.loads(adapter.OUTPUT_PATH.read_text(encoding="utf-8")), self.campus)
         for name, value in (("campus3d.json", self.campus), ("campus3d_mapping.json", self.mapping)):
             self.assertEqual(json.loads((adapter.PUBLIC_DIR / name).read_text(encoding="utf-8")), value)
+        canonical_bytes = adapter.OUTPUT_PATH.read_bytes()
+        for relative in ("campus3d.json", "campuses/ustc/campus3d.json", "scenarios/ustc-history/campus3d.json"):
+            self.assertEqual((adapter.PUBLIC_DIR / relative).read_bytes(), canonical_bytes, relative)
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / "campus.json"
             public = Path(folder) / "public"
             self.assertEqual(adapter.main(["--output", str(output), "--public-dir", str(public)]), 0)
-            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), self.campus)
-            self.assertEqual(json.loads((public / "campus3d.json").read_text(encoding="utf-8")), self.campus)
+            self.assertEqual(output.read_bytes(), canonical_bytes)
+            self.assertEqual((public / "campus3d.json").read_bytes(), canonical_bytes)
+
+    def test_passage_review_is_bound_to_exact_osm_bytes(self):
+        reviewed = json.loads(adapter.PASSAGE_DECISIONS_PATH.read_text(encoding="utf-8"))
+        self.assertEqual({item["id"]: item["status"] for item in self.campus["building_passages"]},
+                         {key: entry["status"] for key, entry in reviewed["decisions"].items()})
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            osm = directory / "refreshed.osm"
+            osm.write_bytes(adapter.OSM_PATH.read_bytes() + b"\n")
+            metadata = directory / "metadata.json"
+            adapter.write_json(metadata, {"sha256": adapter.sha256_of(osm)})
+            refreshed = adapter.convert(osm, metadata)
+            self.assertEqual({item["id"]: item["status"] for item in refreshed["building_passages"]},
+                             dict.fromkeys(reviewed["decisions"], "needs_review"))
+            self.assertFalse(any("ground_parts" in item for item in refreshed["buildings"]))
+
+            output = directory / "campus.json"
+            output.write_text("keep previous complete output", encoding="utf-8")
+            public = directory / "public"
+            self.assertEqual(adapter.main(["--osm", str(osm), "--metadata", str(metadata),
+                                           "--passage-decisions", str(adapter.PASSAGE_DECISIONS_PATH),
+                                           "--output", str(output), "--public-dir", str(public)]), 1)
+            self.assertEqual(output.read_text(encoding="utf-8"), "keep previous complete output")
+            self.assertFalse(public.exists())
+
+    def test_default_passage_review_reports_malformed_records(self):
+        reviewed = json.loads(adapter.PASSAGE_DECISIONS_PATH.read_text(encoding="utf-8"))
+        bad_status = {**reviewed, "decisions": {next(iter(reviewed["decisions"])): {}}}
+        with tempfile.TemporaryDirectory() as folder:
+            decisions = Path(folder) / "decisions.json"
+            cases = (
+                ("{", "Expecting property name"),
+                ("[]", "门洞楼确认记录格式无效"),
+                (json.dumps({**reviewed, "osm_sha256": "invalid"}), "门洞楼确认记录格式无效"),
+                (json.dumps(bad_status), "unknown passage decision"),
+            )
+            with patch.object(adapter, "PASSAGE_DECISIONS_PATH", decisions):
+                for content, message in cases:
+                    decisions.write_text(content, encoding="utf-8")
+                    with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                        adapter.convert()
+
+    def test_passages_keep_split_way_segments_distinct(self):
+        building = {"osm_id": "way/1", "height_m": 8,
+                    "polygon": [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]}
+        roads = [{"osm_id": "way/2", "segment": segment, "points": [[-2, y], [12, y]]}
+                 for segment, y in enumerate((3, 7))]
+        tags = {"way/1": {"building": "yes"}, "way/2": {"highway": "service"}}
+        result = adapter.attach_passages({"buildings": [building], "roads": roads}, tags)
+
+        first, second = result["building_passages"]
+        self.assertEqual(first["road_id"], "way/2")
+        self.assertEqual(second["road_id"], "way/2/segment/1")
+        self.assertEqual(roads[0]["building_passage_ids"], [first["id"]])
+        self.assertEqual(roads[1]["building_passage_ids"], [second["id"]])
+        self.assertTrue(all("feature_id" not in road and "tags" not in road for road in roads))
 
     def test_metadata_hash_mismatch_does_not_replace_existing_output(self):
         with tempfile.TemporaryDirectory() as folder:

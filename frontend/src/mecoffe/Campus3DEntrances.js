@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { segmentDistance } from './campus3dEnvironmentModel.js'
 
 export function entrancePose(entry,building){
   const p=entry.point,q=entry.connector.find(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>.05)
@@ -7,16 +8,25 @@ export function entrancePose(entry,building){
   return {x:p[0],y:p[1],outward:{x:dx/d,y:dy/d},heading:Math.atan2(dx,-dy),height:Math.min(10,building.height_m*.8),width:5.6}
 }
 
-// One frame per authoritative inferred entry, three instanced draws for all buildings.
+function entranceOnPassage({entry,pose},passages){
+  return passages.some(passage=>passage.building_id===entry.building_id
+    && ['tagged','confirmed'].includes(passage.status)
+    && passage.path.slice(1).some((end,i)=>segmentDistance(pose,passage.path[i],end)<=passage.width_m/2))
+}
+
+// Keep a label anchor per entry. Draw solid markers only outside open passages.
 export class Campus3DEntrances{
-  constructor({scene,campus,entrances,elevation=()=>.1}){
+  constructor({scene,campus,entrances,buildingPassages=[],elevation=()=>.1}){
     this.group=new THREE.Group();this.group.name='inferred-building-doors';scene.add(this.group)
-    const buildings=new Map(campus.buildings.map(b=>[b.osm_id,b])),entries=entrances.entrances
-    this.frames=new Map();const box=new THREE.BoxGeometry(1,1,1)
+    const buildings=new Map(campus.buildings.map(b=>[b.osm_id,b]))
+    const markers=entrances.entrances.map(entry=>({entry,pose:entrancePose(entry,buildings.get(entry.building_id))}))
+    this.frames=new Map(markers.map(marker=>[marker.entry.building_id,marker]))
+    const solidMarkers=markers.filter(marker=>!entranceOnPassage(marker,buildingPassages))
+    const box=new THREE.BoxGeometry(1,1,1)
     const material=color=>new THREE.MeshStandardMaterial({color,roughness:.55,emissive:color,emissiveIntensity:.12})
-    this.rim=new THREE.InstancedMesh(box,material(0xf4d493),entries.length*3)
-    this.panel=new THREE.InstancedMesh(box,material(0x163e43),entries.length)
-    this.threshold=new THREE.InstancedMesh(box,material(0xd4ccb7),entries.length)
+    this.rim=new THREE.InstancedMesh(box,material(0xf4d493),solidMarkers.length*3)
+    this.panel=new THREE.InstancedMesh(box,material(0x163e43),solidMarkers.length)
+    this.threshold=new THREE.InstancedMesh(box,material(0xd4ccb7),solidMarkers.length)
     this.group.add(this.rim,this.panel,this.threshold)
     const object=new THREE.Object3D(),position=new THREE.Vector3(),rotation=new THREE.Quaternion(),scale=new THREE.Vector3()
     const place=(mesh,index,pose,offset,sizing)=>{
@@ -24,9 +34,8 @@ export class Campus3DEntrances{
       position.set(...offset).applyQuaternion(rotation).add(new THREE.Vector3(pose.x,elevation({x:pose.x,y:pose.y}),-pose.y))
       mesh.setMatrixAt(index,new THREE.Matrix4().compose(position,rotation,scale.set(...sizing)))
     }
-    entries.forEach((entry,i)=>{
-      const b=buildings.get(entry.building_id),pose=entrancePose(entry,b),h=pose.height,w=pose.width
-      this.frames.set(entry.building_id,{entry,pose})
+    solidMarkers.forEach(({pose},i)=>{
+      const h=pose.height,w=pose.width
       place(this.panel,i,pose,[0,h/2,.28],[w,h,.65])
       place(this.rim,i*3,pose,[-w/2,h/2,.65],[.48,h+.5,.65])
       place(this.rim,i*3+1,pose,[w/2,h/2,.65],[.48,h+.5,.65])
