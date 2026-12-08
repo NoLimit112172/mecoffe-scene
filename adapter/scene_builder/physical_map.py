@@ -135,7 +135,7 @@ def _write_draft(bundle, output):
 
 def prepare_physical_map(osm_path, metadata_path, scope, *, scope_source, title, map_id,
                          rules_path, out, map_version='1', road_buffer_m=50., limits=None,
-                         seed='0', draft_out=None, progress=None):
+                         seed='0', draft_out=None, progress=None, overture_path=None, overture_metadata_path=None):
     """Prepare a full draft and publish a candidate, without loosening quality.
 
     Required rules must be auto-evidence.2. Inputs are local paths plus a caller
@@ -182,6 +182,16 @@ def prepare_physical_map(osm_path, metadata_path, scope, *, scope_source, title,
     rules = validate_rules(json.loads(rules_raw.decode('utf-8')))
     if rules['version'] != 'auto-evidence.2':
         raise MapInputError('INVALID_EVIDENCE_RULES', '本入口必须显式使用 auto-evidence.2 规则文件')
+    overture_input = None
+    if overture_path is not None:
+        if overture_metadata_path is None:
+            raise MapInputError('INVALID_INPUT', 'Overture 补缺需要同时提供楼宇文件和元数据')
+        from .overture import read as read_overture
+        overture_input = read_overture(overture_path, overture_metadata_path)
+        covered = overture_input[1].get('bbox')
+        if (not isinstance(covered, list) or len(covered) != 4 or any(window[i] < covered[i]-1e-8 for i in (0, 1))
+                or any(window[i] > covered[i]+1e-8 for i in (2, 3))):
+            raise MapInputError('MAP_SOURCE_INCOMPLETE', 'Overture 文件的 bbox 未覆盖取数框，请按取数框重新下载')
     descriptor, catalog = published_asset_library()
     geometry_sha = hashlib.sha256(json.dumps(scope, sort_keys=True, ensure_ascii=False,
                                             separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()
@@ -196,9 +206,11 @@ def prepare_physical_map(osm_path, metadata_path, scope, *, scope_source, title,
               'source_sha256': metadata['sha256'], 'source_counts': counts, 'ai_used': False}
     if quality_policy is not None:
         recipe['quality_policy']=copy.deepcopy(quality_policy)
+    if overture_input is not None:
+        recipe['overture'] = {key: overture_input[1].get(key) for key in ('release', 'bbox', 'sha256', 'downloaded_at_utc')}
     report('geometry')
     bundle = core.build_from_osm(osm_path, metadata_path, campus_id=map_id, title=title,
-                                 catalog=catalog, seed=str(seed))
+                                 catalog=catalog, seed=str(seed), overture=overture_input)
     campus = bundle['campus']
     if any(campus['source'].get(key) != value for key, value in metadata.items()):
         raise MapInputError('MAP_SOURCE_INCOMPLETE', '建图期间输入归档发生变化，请冻结输入后重试')
