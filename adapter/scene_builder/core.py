@@ -432,8 +432,8 @@ def build_from_osm(osm_path, metadata_path, *, catalog=None, catalog_path=CATALO
     if overture_report is not None:
         campus['source']['overture']={**{key:overture_metadata.get(key) for key in ('release','bbox','downloaded_at_utc','sha256')},
             'license':overture_source.LICENSE,'attribution':overture_source.ATTRIBUTION,'report':overture_report,
-            'policy':'OSM first: Overture adds buildings only where no OSM building stands and replaces only default OSM heights; Overture copies of OSM features are skipped.'}
-        campus['stats'].update(overture_buildings_added=overture_report['added'],overture_heights_filled=overture_report['heights_filled'])
+            'policy':'OSM first: Overture adds buildings only where no OSM building stands and replaces only default OSM heights; added buildings without height get 1 storey under 80 m2 and 2 under 300 m2 (height still marked default); Overture copies of OSM features are skipped.'}
+        campus['stats'].update(overture_buildings_added=overture_report['added'],overture_heights_filled=overture_report['heights_filled'],overture_area_tiered=overture_report['area_tiered'])
     return _bundle(campus,catalog,seed,records,location_rules,style)
 
 

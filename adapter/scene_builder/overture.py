@@ -5,7 +5,8 @@ footprints (Microsoft, Google, an East Asian dataset, ...).  OSM stays the
 primary source here: an Overture building is added only where no OSM building
 already stands, and an Overture height only replaces a *default* OSM height.
 Overture's own copy of OSM features is skipped because the OSM extract is
-read directly.
+read directly.  Added buildings without any height data get fewer storeys
+when their footprint is small (see ``AREA_LEVEL_TIERS``).
 
 Input is a frozen GeoJSON file written by ``overturemaps download -t building``
 plus a metadata JSON (release, bbox, sha256, download time).  Nothing is
@@ -29,6 +30,11 @@ OVERLAP_SKIP = 0.2         # share of a candidate footprint already covered by a
 SAMPLE_STEP_M = 1.0
 MAX_SAMPLES = 400
 LICENSE = 'ODbL-1.0'
+# Overture-only buildings without height/floors are mostly small structures OSM
+# missed (in China all come from AI footprints with no height).  Instead of the
+# generic per-kind default (3 storeys for 'other'), give small footprints fewer
+# storeys.  The height stays marked 'default'.
+AREA_LEVEL_TIERS = ((80.0, 1), (300.0, 2))   # (max footprint m², levels); larger keeps the kind default
 ATTRIBUTION = '© OpenStreetMap contributors; © Overture Maps Foundation; see per-building source datasets'
 
 
@@ -55,6 +61,28 @@ def _number(value):
     try: number = float(value)
     except (TypeError, ValueError): return None
     return number if math.isfinite(number) and number > 0 else None
+
+
+def _ring_area(ring):
+    return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]))) / 2
+
+
+def footprint_area(building):
+    return max(0.0, _ring_area(building['polygon']) - sum(_ring_area(hole) for hole in building.get('holes') or []))
+
+
+def apply_area_tier(building):
+    """Set levels for an Overture building without height data from its footprint area."""
+    if building['height_source'] != 'default' or building['levels_source'] != 'default':
+        return False
+    area = footprint_area(building)
+    for limit, levels in AREA_LEVEL_TIERS:
+        if area < limit:
+            building['levels'] = levels
+            building['height_m'] = round(levels * legacy.DEFAULT_STOREY_HEIGHT_M, 3)
+            building['levels_source'] = 'overture_area_estimate'
+            return True
+    return False
 
 
 def _polygons(geometry):
@@ -116,7 +144,7 @@ def supplement(buildings, document, *, origin, boundary_polygons, make_building)
     existing = [(_bbox(b['polygon']), b) for b in buildings]
     by_id = {b['osm_id']: b for b in buildings}
     added, report = [], {'candidates': 0, 'skipped_osm_copy': 0, 'skipped_underground': 0, 'skipped_outside': 0,
-                         'skipped_overlap': 0, 'added': 0, 'heights_filled': 0, 'datasets': {}}
+                         'skipped_overlap': 0, 'added': 0, 'heights_filled': 0, 'area_tiered': 0, 'datasets': {}}
     features = sorted(document['features'], key=lambda f: str(f.get('id') or (f.get('properties') or {}).get('id') or ''))
     for feature in features:
         properties = feature.get('properties') or {}
@@ -161,6 +189,7 @@ def supplement(buildings, document, *, origin, boundary_polygons, make_building)
             building['source_provider'] = 'overture'
             building['source_dataset'] = dataset
             building['source_license'] = str(source.get('license') or '')
+            if apply_area_tier(building): report['area_tiered'] += 1
             if not tags.get('name'): building['name'] = f'未命名建筑（Overture {dataset_label(dataset)}）'
             added.append(building)
             existing.append((_bbox(building['polygon']), building))

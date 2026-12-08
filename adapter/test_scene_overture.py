@@ -77,6 +77,27 @@ class OvertureCase(unittest.TestCase):
         assigned = {a['feature_id'] for a in result['assignments']['assignments']}
         self.assertTrue({'overture/a-new', 'overture/d-floors'} <= assigned, 'added buildings get catalog assets like OSM ones')
 
+    def test_buildings_without_height_get_levels_by_footprint_area(self):
+        result = self.build({'type': 'FeatureCollection', 'features': [
+            feature('s-small', square(0.0006, 0.0001, 0.00005)),               # ~31 m² -> 1 storey
+            feature('m-medium', square(0.0006, 0.0004, 0.00012)),              # ~178 m² -> 2 storeys
+            feature('l-large', square(0.0006, 0.0007, 0.0002)),                # ~495 m² -> kind default
+            feature('t-small-floors', square(0.0009, 0.0001, 0.00005), num_floors=4),  # data wins over area
+        ]})
+        campus = result['campus']
+        buildings = {b['osm_id']: b for b in campus['buildings']}
+        got = {k: (b['levels'], b['height_m'], b['levels_source'], b['height_source']) for k, b in buildings.items() if k.startswith('overture/')}
+        self.assertEqual(got, {
+            'overture/s-small': (1, 3.2, 'overture_area_estimate', 'default'),
+            'overture/m-medium': (2, 6.4, 'overture_area_estimate', 'default'),
+            'overture/l-large': (3, 9.6, 'default', 'default'),
+            'overture/t-small-floors': (4, 12.8, 'input', 'levels_estimate')})
+        self.assertEqual(campus['source']['overture']['report']['area_tiered'], 2)
+        self.assertEqual(campus['stats']['overture_area_tiered'], 2)
+        params = {a['feature_id']: a['params'] for a in result['assignments']['assignments']}
+        self.assertEqual((params['overture/s-small']['levels'], params['overture/m-medium']['levels']), (1, 2),
+                         'asset prototype defaults do not override the area estimate')
+
     def test_result_is_reproducible_and_plain_osm_is_unchanged(self):
         self.assertEqual(self.build(overture_document()), self.build(overture_document()))
         plain = self.build()['campus']
