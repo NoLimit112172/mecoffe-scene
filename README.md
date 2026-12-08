@@ -1,6 +1,6 @@
 # MeCoffe 校园场景沙盘
 
-公开网站：[https://nolimit112172.github.io/mecoffe-scene/](https://nolimit112172.github.io/mecoffe-scene/)（启用 Pages 并完成部署后生效）。
+公开网站：[https://nolimit112172.github.io/mecoffe-scene/](https://nolimit112172.github.io/mecoffe-scene/)。
 
 [三维校园](https://nolimit112172.github.io/mecoffe-scene/mecoffe3d) · [二维沙盘](https://nolimit112172.github.io/mecoffe-scene/mecoffe) · [素材库](https://nolimit112172.github.io/mecoffe-scene/mecoffe3d/assets) · [NUS 地图](https://nolimit112172.github.io/mecoffe-scene/mecoffe3d?campus=nus) · [中科大历史场景](https://nolimit112172.github.io/mecoffe-scene/mecoffe3d?scenario=ustc-history) · [NUS 小时场景](https://nolimit112172.github.io/mecoffe-scene/mecoffe3d?scenario=nus-hourly) · [来源与许可](https://nolimit112172.github.io/mecoffe-scene/licenses)
 
@@ -18,28 +18,27 @@ node scripts/serve-pages.cjs
 
 `.github/workflows/pages.yml` 在 main 收到 push 时自动运行 npm ci、前端测试、公开内容扫描、Pages 构建与产物检查，再用官方 Pages actions 发布；也支持在 main 手动触发。无需配置任何 secret。仓库可见性和 Pages 设置由仓库所有者操作，详见 [部署与公开检查](docs/pages-deployment.md)。
 
-本轮测试、体积、慢网测量、截图位置和改动清单见 [里程碑 7 交付记录](docs/milestone7-delivery.md)。公开仓库前还需复核其中的 Git 历史遗留项。
+**项目现状、和团队 social-sim 的对接进度、待办，以及各期交付记录的索引见 [当前状态](docs/STATUS.md)。**
 
-GIS 原型（里程碑 8，当前开发分支验收后发布）：本地打开 [中科大 GIS](http://127.0.0.1:5180/mecoffe-gis?scenario=ustc-history) 或 [NUS GIS](http://127.0.0.1:5180/mecoffe-gis?scenario=nus-hourly)。默认仅使用场景包内的离线矢量图层；可主动切换 OSM 在线底图。建筑按高度拔高，支持地点搜索、点击查询、图层开关和已有运行轨迹的人物回放；无轨迹的 NUS 不生成人物。MapLibre GL JS 固定 6.16.0，不需要 API Key。接口、来源和后续阶段边界见 [GIS 架构](docs/gis-architecture.md)，测试、性能、截图与完整文件清单见 [里程碑 8 交付记录](docs/milestone8-delivery.md)。
+GIS 模式：本地打开 [中科大 GIS](http://127.0.0.1:5180/mecoffe-gis?scenario=ustc-history) 或 [NUS GIS](http://127.0.0.1:5180/mecoffe-gis?scenario=nus-hourly)。默认仅使用场景包内的离线矢量图层；可主动切换 OSM 在线底图。建筑按高度拔高，支持地点搜索、点击查询、图层开关和已有运行轨迹的人物回放；无轨迹的 NUS 不生成人物。MapLibre GL JS 固定 6.16.0，不需要 API Key。接口与来源见 [GIS 架构](docs/gis-architecture.md)。
 
 GIS 场景下拉框读取自动生成的 `frontend/public/mecoffe/scenarios/index.json`，默认项也由目录决定。生成新场景会自动刷新目录；仅重建目录可执行 `python -m adapter.scene_builder scenario-index`，无需改页面或已有场景数据。
 
-人物进楼（里程碑 9，`feat/indoor` 本地验收）：中科大沙盘和 GIS 共用楼内人数与进出楼控制器。默认在楼内隐藏，购买时从唯一推断楼门出发、进店停留、持杯返回；名单选择定位所在楼栋。楼门位于朝道路的外墙中段。商家一号示意对应学生食堂B区，商家二号对应教工食堂。日期与回放百分比代替钟点，昼夜仅作展示。未发布到线上；配置见 [人物进楼约定](docs/indoor-presentation.md)，最新测试、性能和截图见 [追加修正记录](docs/milestone9-fixes.md)，初版见 [里程碑 9 交付记录](docs/milestone9-delivery.md)。
+人物进楼：中科大沙盘和 GIS 共用楼内人数与进出楼控制器。默认在楼内隐藏，购买时从唯一推断楼门出发、进店停留、持杯返回；名单选择定位所在楼栋。楼门位于朝道路的外墙中段。商家一号示意对应学生食堂B区，商家二号对应教工食堂。日期与回放百分比代替钟点，昼夜仅作展示。配置见 [人物进楼约定](docs/indoor-presentation.md)。
 
 默认打开基于团队最新人物关系快照（目前 revision 3）的动态演示：100 个主体、530 条有向关注，支持 30 个展示日的播放、暂停、逐条推进、走到门店和互动气泡。顶部还可查看静态关系网络或原始 OASIS 历史运行回放。前端基于 [YuLan-OneSim](https://github.com/RUC-GSAI/YuLan-OneSim) 的 Vue + PixiJS 前端和美术素材改造，**不调用模型**。
 
 “新版演示”使用明确的脚本规则，供检查场景、动画和接口，不是新一轮 OASIS 实验结果。演示价格、概率、抽样和每日购买上限在 `scene/demo.json` 中公开配置；不得据此报告销量预测或消费者偏好变化。
 
-
 ## social-sim 本地预览与嵌入
 
 开发调试入口：`http://127.0.0.1:5180/mecoffe3d?preview=local`，GIS 使用 `/mecoffe-gis?preview=local`。支持一次选择多个 JSON、拖放、ZIP，以及“加载合成样例 / 加载合成回放样例”；配置预览仅快照必需。所有导入数据只留在标签页内存，不上传或保存。
 
-团队嵌入包：`npm --prefix frontend run build:embed`，产物为 `frontend/dist-embed/`，挂载在同源 `/scene/`。不带参数时显示接入说明；配置用 `?session=<id>&config=<id>`，运行回放用 `?session=<id>&run=<id>`。运行产物接口仍是待团队确认的草案，当前仅完成合成数据和 mock 验证。详见 [social-sim 接入说明](docs/social-sim-integration.md)。
+团队嵌入包：`npm --prefix frontend run build:embed`，产物为 `frontend/dist-embed/`，挂载在同源 `/scene/`。不带参数时显示接入说明；配置用 `?session=<id>&config=<id>`，运行回放用 `?session=<id>&run=<id>`。配置预览和终态回放已由团队接入；运行中实时展示的接口仍是待团队确认的草案，目前只用合成 mock 验证。详见 [social-sim 接入说明](docs/social-sim-integration.md)。
 
 ## 在 VS Code 里运行
 
-源码仓库：<https://github.com/NoLimit112172/mecoffe-scene>，包含运行所需的团队输入和美术素材；仓库公开与 Pages 启用由所有者完成。首次在另一台电脑使用时：
+源码仓库：<https://github.com/NoLimit112172/mecoffe-scene>，包含运行所需的团队输入和美术素材。首次在另一台电脑使用时：
 
 ```powershell
 git clone https://github.com/NoLimit112172/mecoffe-scene.git
@@ -59,7 +58,7 @@ git clone https://github.com/NoLimit112172/mecoffe-scene.git
 | **MeCoffe：NUS 建模预览** | <http://127.0.0.1:5180/mecoffe3d?campus=nus> |
 | **MeCoffe：旧版二维沙盘** | <http://127.0.0.1:5180/mecoffe> |
 
-NUS 入口只预览通用流水线生成的地图，没有模拟数据。三维人物与场景外观已按里程碑 5 更新，三种回放模式及二维页面保持原有行为。停止调试不会停止后台开发服务，下次 F5 会复用它。
+NUS 入口只预览通用流水线生成的地图，没有模拟数据。停止调试不会停止后台开发服务，下次 F5 会复用它。
 
 不用调试器时，双击 `start-mecoffe.cmd`，或在项目根目录终端运行：
 
@@ -102,7 +101,7 @@ NUS 入口只预览通用流水线生成的地图，没有模拟数据。三维�
 
 中科大兼容重建的独立预览地址为 <http://127.0.0.1:5180/mecoffe3d?campus=ustc>；原有 `/mecoffe3d` 继续使用原数据展示完整沙盘。
 
-若启动或任务失败，先查看任务终端和 `logs/`，其中会说明解释器、依赖、数据或端口问题；输入路径/范围错误时按终端提示修正再运行。代码不包含本机依赖、构建产物、日志、备份或个人 `.claude/` 配置。里程碑 4 验证见 [VS Code 配置交付记录](docs/vscode-project-delivery.md)。
+若启动或任务失败，先查看任务终端和 `logs/`，其中会说明解释器、依赖、数据或端口问题；输入路径/范围错误时按终端提示修正再运行。代码不包含本机依赖、构建产物、日志、备份或个人 `.claude/` 配置。
 
 ## 页面能看什么
 
@@ -171,26 +170,15 @@ src/views/MeCoffeScene.vue + src/mecoffe/CampusScene.js
 
 这次运行（`run_956ac9fb…`）状态为 `failed`：完整完成 23/30 天，第 24 天只有部分记录。只有第 1 天的基线访谈，第 30 天的后测访谈没有执行，所以暂时不能做“偏好前后对照”。
 
-### 2026-11-02 共享仓库同步核对
+### 输入版本
 
-团队已采用 [social-sim 共享仓库](https://github.com/Alemax067/social-sim) 集成各模块，首轮通过 JSON 文件交接。本目录仍是独立的场景回放模块，端口为 5180。
-
-当前共享仓库的人物网络模块已提供 **revision 3：100 人、530 条有向关注**；100 人的画像字段和值未变，关系网络重新生成。与历史回放使用的 revision 2（346 条关注、2 条竞争）相比，新增 502 条、移除 320 条、保留 28 条，不能简单解释为追加 182 条关注。**默认动态演示和静态网络均实际采用新版快照。**
-
-OASIS 样例计划仍绑定 revision 2，当前共享仓库没有新版关系网络的配套轨迹。引擎 README 说明第 24 轮整阶段误套单动作超时的问题已修正，但该 100 人用例尚未重新完成 30 轮验证。默认地图和关系已更新为 revision 3；人物行为和销量可切到历史模式查看，继续对应原始运行。
-
-- 历史模式通过 `frontend/public/mecoffe/sync-status.json` 展示两版输入的区别及来源；只有与当前回放的运行 ID、快照 ID、快照摘要匹配时才显示。
-- 正在使用的新版快照为 `data/source/population_snapshot.latest.json`；对照文件和来源摘要保存在 `data/pending/20261102/`。原历史运行输入仍保留在原路径。
-- 详细核对与后续交接见 [同步核对记录](docs/source-sync-20261102.md)。本机 `data/pending/` 的原始文档核对副本不上传到源码仓库。
-- 原输入、原场景数据和此次修改前的页面、README 备份在 `backups/20261102-before-source-sync/`。
-
-后续为新版网络生成行为轨迹时，管理员需按协议更新计划的快照版本引用，重新运行。拿到同一运行的 `trajectory.json` 和 revision 3 快照后，再重建历史回放数据；不应手改旧运行的版本号或补造第 25～30 天数据。
+默认动态演示和静态网络使用共享仓库的 **revision 3**（100 人、530 条有向关注），文件为 `data/source/population_snapshot.latest.json`。历史回放仍对应 revision 2 的原运行；revision 3 还没有配套的 OASIS 轨迹。拿到同一运行的 `trajectory.json` 和快照后再重建历史回放，不手改旧运行的版本号，也不补造第 25～30 天数据。两版差异和来源见 [2026-11-02 同步核对](docs/source-sync-20261102.md)。
 
 ## 地点为什么只是示意
 
 当前 OASIS 引擎没有位置概念（运行计划写明“社会环境库未接入”“不模拟移动”），所以谁在哪栋楼、去门店怎么走，都只是展示层的安排，不影响谁看到什么、谁买什么。楼栋分配可以在 `campus.json` 的 `occupancy` 里改比例，改完重新生成场景数据即可。`scene/campus.json` 已经给每个地点定义了 `location_id`、类型、范围和默认角色；以后要让地点影响行为时，可以直接把它作为后端的地点层：每天按“所在地点”生成曝光事件，再注入 OASIS。
 
-## 阶段 1：中科大高新校区三维体块
+## 中科大高新校区三维沙盘
 
 打开 <http://127.0.0.1:5180/mecoffe3d>。原 `/mecoffe` 页面仍按原方式运行，启动脚本与 5180 开发服务不变。新页面使用 Three.js（唯一新增依赖，锁定 `0.187.0`），支持旋转、缩放、平移、悬停楼名、人物选择、播放/暂停、逐条与按天跳转。三种数据模式分别加载原来的 `scene.json`、`latest-network.json` 和 `latest-demo.json`，共享 `replay.js` 的统计与事件游标。
 
@@ -222,8 +210,6 @@ npm run build
 
 已知限制：OSM 不提供该批楼栋的楼层与高度，体块使用默认楼层和层高并标明来源；轮廓与道路仅代表下载时的 OSM 覆盖，未登记或后来建设的楼可能缺失。八个地点都是 `illustrative: true` 的人工对应，尤其咖啡店不代表真实店址；OASIS 没有位置数据，人物路线与动画速度不参与模拟，也不应解释为实地可通行性或到店时间。这里仅按 OSM 步行拓扑展示路线，不含室内、门禁、坡度、导航网格或精细模型。
 
-新版演示仍是 v3 网络的 30 天规则脚本，**不是 OASIS 运行结果**；关系网络仅展示静态关注输入，不产生订单；历史回放仍对应原始失败运行（23/30 天完整，第 24 天部分记录），没有补造后续天数。
-
 ## 三维视觉版
 
 `/mecoffe3d` 增加程序生成的楼面窗户、屋顶边缘、两家示意门店招牌与遮阳棚，以及树木、路灯、长椅和草地纹理。环境装饰均在图例注明，建筑轮廓、高度默认值、八个地点映射和原步行图不变。原始 OSM 快照里的八块运动场与永怀湖另存为独立显示图层，不更新已有场景数据。
@@ -233,8 +219,6 @@ npm run build
 永怀湖改为下凹岸坡、半透明水面和起伏湖底，展示水深约 0.22–2.8 米，**不是校园水深测量**。显示空间禁止在开阔水面站立、抄近路或跨帧跳过水域；现有两处道路与水域交叠分别增加实体示意桥和抬高的道路通行面，人物只沿这些通行面过水，或绕岸行走。桥面高度与坡道参与人物脚下高度计算。原始 OSM 没有 `bridge=yes`，桥型由展示层推定；负 `layer` 也不被擅自改成隧道。源 OSM、A* 和 OASIS 数据均不修改，规则说明见 [运动场与水域](docs/terrain-sports-rules.md)。
 
 三维页面默认使用 **VALID 亚洲预设校园人物**：9 套上游明确标记为 Asian 的成年男女便装/商务服装，按画像显式性别匹配；学生使用便装，教师使用通勤装。98 位师生有性别字段，2 个商家代理未提供性别，其店员外观仅为示意。不会按姓名或图像猜测性别、国籍或族群，也不把展示外观写回画像。完整 115 套 Rocketbox 原始人物仍在素材库“全部原型与原始素材”中，校园不再随机使用军警、飞行员、儿童等外观。
-
-暂停且相机、选择与光照不变时停止场景重绘和骨骼计算；控制器继续监听输入，交互后立即更新。鼠标悬停每帧只处理最后一次位置；重复选中同一人物不重建关系线。模型按需加载，快速换人后已过期的请求不再创建身体；相机外的身体停止绘制，但保留当前站立代表的缓存，避免反复切换“特写 / 全景”时重新加载。只因切换选择或回放而隐藏的人物最多保留8个预热实例。切换外观池、光照、画质及三种数据模式继续有效。
 
 右上角“日夜循环”按每个回放日的小数进度改变**展示光照**，并非 OASIS 的真实时间、天气或作息；暂停时光照与动作保持不变。可用“光照预览”固定正午、傍晚或夜晚。夜里固定种子的部分窗户亮灯；发帖气泡、评论/关注弧线、广告光束/粒子和到店收据仅表示已有事件。高画质开启阴影、装饰树和选择性辉光，低画质关闭这三项。
 
@@ -249,8 +233,6 @@ python -X utf8 adapter/osm_landcover.py
 
 ## 建成区取景与周边马路
 
-`frontend/public/assets/bgrd-0..2.json/png` 继续供二维页面、YuLan建筑和环境装饰使用；没有因移除旧三维人物模式而删除共用原图。
-
 **东侧未建设用地不在展示范围内。** 裁剪只在显示层进行：所有楼栋和既有十二条映射住所到门店的 A* 路线构成核心，四周留 50 米；原边界中无楼栋的独立空地不绘制，与建成区无关的小路按窗口截断。草地、边界虚线、地表图层与装饰物都使用展示副本，原 `scene/campus3d.json`、原始 OSM 边界、楼高和步行图未修改。全景相机另留约 60 米观察周边道路，不把下载范围扩成大片草地。
 
 周边道路另存为 `data/osm/ustc_gaoxin_surroundings.osm`，使用 OSM 官方 map API，原下载范围四边外扩约 300 米。`ustc_gaoxin_surroundings.metadata.json` 保留实际 URL、UTC 时间、bbox 与原始 XML 的 SHA-256；`frontend/public/mecoffe/campus3d_surroundings.json` 使用原校园投影，只提取道路信息，不含新的寻路图。显示中只保留建成区附近的校外道路段，按 `highway`、`lanes` 和 `oneway` 绘制沥青、车道线、人行道与路缘。车道宽度及缺失车道数为展示默认值，不能当作实测交通设施；OSM 明确 `tunnel` 的地下段只画淡虚线，不虚构地面人行道。
@@ -264,8 +246,6 @@ python -X utf8 adapter/osm_surroundings.py --download
 # 用已保存的周边 OSM 快照重新转换
 python -X utf8 adapter/osm_surroundings.py
 ```
-
-三张本轮截图及完整测试记录见 `docs/campus3d-polish-delivery.md`。
 
 ## 三维素材库
 
@@ -300,7 +280,7 @@ decor40–45 环境装饰仍为明确标记的风格改编/浮雕，不恢复图
 
 门口站位采用全局预留槽位；行走采用独立显示路线副本、分道与必要的等待/让行。碰撞间距按缩放后的角色包围半径加 0.9 米展示余量计算，比只检查人物中心更严格。每个运动步同时检查起终点及两点间扫掠间距，站位/路线避开建筑，装饰布点也避开路线和站位区。相机缩放可能触发显示位置重新排布；这些位置、绕行和排队不代表 OASIS 决策、现实通行时间或新的实测道路。原始 A* 返回值、映射、回放数据和顶部提示保持不变。 所有站位、路线副本和连续移动还必须位于当前建成区校界内；相机放大超过校内可容纳尺度时限制人物放大，不再把站位排到校外。
 
-重建证明与素材分配仍在 `frontend/public/mecoffe/campuses/ustc/`，其中场景与原 `scene/campus3d.json` 完全一致，原文件未覆盖。里程碑 1–3 记录见 `docs/asset-library-delivery.md`，里程碑 5 的改动、断言调整、全量验证与五张截图见 `docs/milestone5-delivery.md`。
+重建证明与素材分配在 `frontend/public/mecoffe/campuses/ustc/`，其中场景与原 `scene/campus3d.json` 完全一致。
 
 ## 测试
 
@@ -352,20 +332,21 @@ VS Code 里可直接运行任务 **MeCoffe：运行全部测试**。
 
 `frontend/` 其余文件是 YuLan-OneSim 前端原样代码，改动见 `NOTICE.md`。
 
-## 写实人物全集与运行
+## 人物模型
 
-打开 <http://127.0.0.1:5180/mecoffe3d>，默认使用“写实人物”。底部“播放”按时间轴回放全部事件；**“看人物行走”**会跳到首笔购买事件并播放该人物往返，方便直接检查行走。关系网络模式只有关注输入，不会产生行走事件。暂停后可用“人物特写”或滚轮近看；“全景”恢复整个校园。
+打开 <http://127.0.0.1:5180/mecoffe3d>，校园默认使用 9 套 VALID 预设人物（见上文“三维视觉版”）。底部“播放”按时间轴回放全部事件；**“看人物行走”**会跳到首笔购买事件并播放该人物往返，方便直接检查行走。关系网络模式只有关注输入，不会产生行走事件。暂停后可用“人物特写”或滚轮近看；“全景”恢复整个校园。
 
 原始 Rocketbox 库仍可直接访问 <http://127.0.0.1:5180/mecoffe3d/assets?source=rocketbox>，可以浏览 **115 套独立人形**：成年人40、儿童4、职业装71。每页12个预览，支持分类、搜索、上一页/下一页；每套可预览站立、行走、持杯。未混入25个动物导出、117个重复facial导出、动画或制作源文件。官方没有单独的老人目录；年长外观包含在成年人/职业装里，不虚构一个老人数量。
 
 场景可选择“全部人形 / 成年人便装 / 职业装 / 儿童”。全部池在100个人物中优先使用100款不同外观，切换外观池不会改变人物ID、订单、关系、位置或回放进度。这些外观是显示示意，不推断真实人物的性别、年龄或职业。显示高度仍按统一8.5单位归一，儿童保留头身比例而非真实身高。
 
-模型仅在人物可见时以最多3路并发加载；未就绪时显示身份脚标，加载后显示写实身体，失败可以重试。隐藏人物最多保留8个热缓存，切页会释放不再显示的素材预览，避免将全库纹理长期留在显存。 当前校园默认是 9 套 VALID 预设，不使用全库随机选型。
+模型仅在人物可见时以最多3路并发加载；未就绪时显示身份脚标，加载后显示写实身体，失败可以重试。隐藏人物最多保留8个热缓存，切页会释放不再显示的素材预览，避免将全库纹理长期留在显存。
 
 115个标准FBX来自 Microsoft Rocketbox 固定提交 `0943055db6ec570bcef9f2c8b41c9e5467c808f9`，逐文件核对官方Git blob。模型、贴图、原许可和manifest保存在 `frontend/public/mecoffe/assets3d/rocketbox/`，运行时均从本地读取。头像/合图最长1024像素、衣服/透明部件最长512。部分贴图由原TGA本地转换；其余使用 openOMSI 的同源MIT预转换JPEG/PNG，再按相同尺寸处理，逐图记录ZIP条目CRC、实际SHA256和二次有损来源。未完整下载的原TGA不会被标为已本地哈希验证。具体来源、许可、格式与校验层级见 `NOTICE.md`、同目录manifest和 `derivatives/openomsi/`。
 
-本轮使用本地FBXLoader，不要求Blender或API密钥。程序骨骼驱动待机、步行和持杯，未下载外部动作包。初次四模型试用的历史记录仍保留在 `docs/rocketbox-trial.md`，全库交付见 `docs/rocketbox-library.md`。
-### 里程碑 6：场景清单与性能检查
+使用本地 FBXLoader，不要求 Blender 或 API 密钥。程序骨骼驱动待机、步行和持杯，未下载外部动作包。全库说明见 `docs/rocketbox-library.md`。
+
+## 场景清单
 
 ```powershell
 python -X utf8 -m adapter.scene_builder scenario --manifest scenarios/ustc-history.json
@@ -375,5 +356,3 @@ python -X utf8 -m adapter.scene_builder scenario --manifest scenarios/nus-hourly
 启动后打开 `/mecoffe3d?scenario=ustc-history` 或 `/mecoffe3d?scenario=nus-hourly`。前者复用历史回放；后者没有轨迹，按小时显示日期和光照。VS Code 也提供“MeCoffe：按场景清单搭建场景”任务。字段与验证规则见 [地图输入契约草案](docs/map-input-contract.md)。
 
 素材库默认显示全部原型与原始素材。画质在持续低帧率时自动降低一次，手动选择优先。静态预览停止重绘；屏幕外人物停止动画；复杂展示路线在 Worker 计算，原始 OSM/A* 与轨迹不变。WebGL 中断后有明确的重新加载入口。
-
-本轮性能与稳定性结果见 [里程碑 6 验收记录](docs/milestone6-report.md)。本地截图和原始测量保存在 logs/milestone6/。
