@@ -41,7 +41,7 @@ MeCoffe 校园场景沙盘：把团队 social-sim（OASIS）的人物、关系�
 
 ## 进行中 / 待办
 
-- **PR #5 Overture 补楼**（`feat/overture-buildings`）：用 Overture Maps 补 OSM 缺的楼和高度，OSM 优先。尚未合并；原 base 是已合并的 `feat/building-passages`，需改到 main。
+- **PR #5 Overture 补楼**（`feat/overture-buildings`）：用 Overture Maps 补 OSM 缺的楼和高度，OSM 优先。尚未合并，base 已改为 main，可直接合并。
 - 历史回放仍对应失败的原运行（23/30 天完整，第 24 天部分）；revision 3 网络还没有配套的 OASIS 轨迹，拿到后重建，不补造数据。
 - 地图输入契约、场景接口仍是草案，待调度器/后端负责人确认。
 
